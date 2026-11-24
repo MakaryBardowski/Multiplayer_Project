@@ -11,10 +11,7 @@ import com.jme3.math.ColorRGBA;
 import com.jme3.math.FastMath;
 import com.jme3.math.Quaternion;
 import com.jme3.math.Vector3f;
-import com.jme3.network.ConnectionListener;
-import com.jme3.network.HostedConnection;
-import com.jme3.network.Network;
-import com.jme3.network.Server;
+import com.jme3.network.*;
 import com.jme3.network.kernel.KernelException;
 import com.jme3.network.service.serializer.ServerSerializerRegistrationsService;
 import com.jme3.renderer.RenderManager;
@@ -27,7 +24,7 @@ import com.jme3.scene.shape.Quad;
 import com.jme3.texture.Texture;
 import com.mccurry.events.core.EventBus;
 import com.mccurry.game.constants.CameraConstants;
-import com.mccurry.game.gameplay.network.NetworkConstants;
+import com.mccurry.game.network.NetworkConstants;
 import com.mccurry.game.locale.LocalizedString;
 import com.mccurry.game.menu.lobby.PlayerClassRegistry;
 import com.mccurry.game.menu.lobby.model.SelectablePlayerClass;
@@ -35,6 +32,11 @@ import com.mccurry.game.menu.lobby.multiPlayer.host.launcher.HostGameLaunchParam
 import com.mccurry.game.menu.lobby.multiPlayer.host.launcher.HostGameLauncher;
 
 import com.mccurry.game.menu.lobby.multiPlayer.host.model.ClientRegistry;
+import com.mccurry.game.network.NetworkSerialization;
+import com.mccurry.game.network.message.LobbyPlayerClassAssigned;
+import com.mccurry.game.network.message.LobbyPlayerClassAssignRequest;
+import com.mccurry.game.network.message.OnJoinLobby;
+import com.mccurry.game.network.message.OnLeaveLobby;
 import com.mccurry.game.orchestrator.GameStateOrchestrator;
 import com.mccurry.game.shared.settings.model.ResolutionSettings;
 import com.mccurry.game.shared.ui.MenuState;
@@ -50,8 +52,9 @@ import com.simsilica.lemur.component.SpringGridLayout;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static com.mccurry.game.menu.lobby.multiPlayer.host.LocaleConstants.LOCALE_KEY_START_GAME;
 import static com.mccurry.game.shared.ui.util.TextureUtil.toGrayscale;
@@ -64,14 +67,25 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
     private boolean gameStartedByButton;
 
 
-
     private AssetManager assetManager;
-    private Map<SelectablePlayerClass, Button> buttonsByClass = new HashMap<>();
+    private Map<SelectablePlayerClass, Button> buttonsByClass = new LinkedHashMap<>(); // linkedhashmap because class messages use index as key
     private Label classNameLabel;
     private Label classDescriptionLabel;
     private SelectablePlayerClass currentPickedClass;
     private Button confirmButton;
 
+    private final MessageListener<HostedConnection> lobbyMessageListener = new MessageListener<HostedConnection>() {
+        @Override
+        public void messageReceived(HostedConnection source, Message m) {
+            if (m instanceof LobbyPlayerClassAssignRequest rpc) {
+                // later: add storing player classes
+                var index = clientRegistry.getClientIndex(source);
+                // assert index != null
+                System.out.println("player_" + index + " requested class " + index);
+                server.broadcast(new LobbyPlayerClassAssigned(rpc.getClassIndex(), index));
+            }
+        }
+    };
 
     @Override
     public void createSceneOnce(SimpleApplication application, Node stateSceneNode) {
@@ -357,13 +371,14 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
     @Override
     protected void onEnable() {
         super.onEnable();
+        NetworkSerialization.initializeMessageSerializers();
 
         try {
-            server = Network.createServer(NetworkConstants.TCP_PORT, NetworkConstants.UDP_PORT);
+            server = Network.createServer(NetworkConstants.TCP_PORT);
 
             var services = server.getServices();
             var ssr = services.getService(ServerSerializerRegistrationsService.class);
-            if(ssr != null){
+            if (ssr != null) {
                 services.removeService(ssr);
             }
 
@@ -375,7 +390,8 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
         // assert server.isClosed()
         try {
             server.start();
-        } catch (KernelException e){
+            server.addMessageListener(lobbyMessageListener);
+        } catch (KernelException e) {
             // todo: handle port occupied
             throw e;
         }
@@ -390,14 +406,14 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
     }
 
 
-
     @Override
     protected void onDisable() {
         super.onDisable();
         if (server != null) {
             server.removeConnectionListener(this);
+            server.removeMessageListener(lobbyMessageListener);
 
-            if(!gameStartedByButton) {
+            if (!gameStartedByButton) {
                 server.close();
             }
         }
@@ -409,7 +425,7 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
         orchestrationBus.publish(new PlayGlobalSoundRequestEvent(GlobalSoundEntry.MENU_BUTTON_CLICK), null);
     }
 
-    private Node createSoldier(AssetManager assetManager){
+    private Node createSoldier(AssetManager assetManager) {
         var armatureRootNode = (Node) assetManager.loadModel("Models/HumanArmature/HumanArmature.j3o");
         setupModelLight(armatureRootNode);
 
@@ -526,17 +542,34 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
     public synchronized void connectionAdded(Server server, HostedConnection conn) {
         var index = clientRegistry.registerClient(conn);
 
-        if(index == null){
+        if (index == null) {
             conn.close("Maximum player count reached. Ciao!");
             return;
         }
 
+        var myClassIndex = 0;
+        for (var selectableClass : buttonsByClass.keySet()) {
+            if (selectableClass.equals(currentPickedClass)) {
+                break;
+            }
+            myClassIndex++;
+        }
+        ;
+
+        var allPlayersExcludingHost = server.getConnections().stream()
+                .collect(Collectors.toMap(
+                        hc -> clientRegistry.getClientIndex(hc),
+                        hc -> 0 // clas index
+                ));
+
+        server.broadcast(new OnJoinLobby(myClassIndex, allPlayersExcludingHost));
+
         var soldier = createSoldier(assetManager);
-        soldier.setName("player_"+index);
-        System.out.println("player_"+index+" joined!");
-        ThreadingTools.enqueue(()->{
+        soldier.setName("player_" + index);
+        System.out.println("player_" + index + " joined!");
+        ThreadingTools.enqueue(() -> {
             getStateSceneNode().attachChild(soldier);
-            soldier.move(-2+index*4f,0,1);
+            soldier.move(-2 + index * 4f, 0, 1);
         });
     }
 
@@ -544,15 +577,17 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
     public synchronized void connectionRemoved(Server server, HostedConnection conn) {
         var index = clientRegistry.getClientIndex(conn);
 
-        if(index == null){ // i.e the client got kicked because it tried to be the 5th player
+        if (index == null) { // i.e the client got kicked because it tried to be the 5th player
             return;
         }
-        System.out.println("player_"+index+" left!");
+        System.out.println("player_" + index + " left!");
 
         clientRegistry.deregisterClient(conn);
 
-        ThreadingTools.enqueue(()->{
-            getStateSceneNode().detachChildNamed("player_"+index);
+        server.broadcast(new OnLeaveLobby(index));
+
+        ThreadingTools.enqueue(() -> {
+            getStateSceneNode().detachChildNamed("player_" + index);
         });
     }
 }

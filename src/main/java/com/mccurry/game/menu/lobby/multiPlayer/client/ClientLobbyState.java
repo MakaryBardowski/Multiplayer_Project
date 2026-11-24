@@ -12,8 +12,6 @@ import com.jme3.math.FastMath;
 import com.jme3.math.Quaternion;
 import com.jme3.math.Vector3f;
 import com.jme3.network.*;
-import com.jme3.network.kernel.KernelException;
-import com.jme3.network.service.serializer.ServerSerializerRegistrationsService;
 import com.jme3.renderer.RenderManager;
 import com.jme3.renderer.ViewPort;
 import com.jme3.scene.Geometry;
@@ -24,12 +22,16 @@ import com.jme3.scene.shape.Quad;
 import com.jme3.texture.Texture;
 import com.mccurry.events.core.EventBus;
 import com.mccurry.game.constants.CameraConstants;
-import com.mccurry.game.gameplay.network.NetworkConstants;
+import com.mccurry.game.network.NetworkConstants;
 import com.mccurry.game.locale.LocalizedString;
 import com.mccurry.game.menu.lobby.PlayerClassRegistry;
 import com.mccurry.game.menu.lobby.model.SelectablePlayerClass;
 import com.mccurry.game.menu.lobby.multiPlayer.client.launcher.ClientGameLaunchParams;
 import com.mccurry.game.menu.lobby.multiPlayer.client.launcher.ClientGameLauncher;
+import com.mccurry.game.network.NetworkSerialization;
+import com.mccurry.game.network.message.LobbyPlayerClassAssigned;
+import com.mccurry.game.network.message.OnJoinLobby;
+import com.mccurry.game.network.message.OnLeaveLobby;
 import com.mccurry.game.orchestrator.GameStateOrchestrator;
 import com.mccurry.game.shared.settings.model.ResolutionSettings;
 import com.mccurry.game.shared.ui.MenuState;
@@ -37,6 +39,7 @@ import com.mccurry.game.shared.ui.util.FontUtil;
 import com.mccurry.game.shared.ui.util.TextureUtil;
 import com.mccurry.game.sound.event.PlayGlobalSoundRequestEvent;
 import com.mccurry.game.sound.model.global.GlobalSoundEntry;
+import com.mccurry.game.threading.ThreadingTools;
 import com.simsilica.lemur.*;
 import com.simsilica.lemur.component.BoxLayout;
 import com.simsilica.lemur.component.QuadBackgroundComponent;
@@ -50,7 +53,7 @@ import java.util.Map;
 import static com.mccurry.game.menu.lobby.multiPlayer.client.LocaleConstants.LOCALE_KEY_CONFIRM_READY;
 import static com.mccurry.game.shared.ui.util.TextureUtil.toGrayscale;
 
-public class ClientLobbyState extends MenuState {
+public class ClientLobbyState extends MenuState implements ClientStateListener {
     private Client client;
     private EventBus orchestrationBus;
     private final ClientGameLauncher launcher = new ClientGameLauncher();
@@ -62,6 +65,46 @@ public class ClientLobbyState extends MenuState {
     private Label classDescriptionLabel;
     private SelectablePlayerClass currentPickedClass;
     private Button confirmButton;
+
+    private final MessageListener<Client> lobbyMessageListener = new MessageListener<Client>() {
+
+        @Override
+        public void messageReceived(Client source, Message m) {
+            if(m instanceof LobbyPlayerClassAssigned pca){
+                var index = pca.getIndexInLobby();
+
+                var soldier = createSoldier(assetManager);
+                soldier.setName("player_" + index);
+                ThreadingTools.enqueue(()->{
+
+                    getStateSceneNode().detachChildNamed("player_"+index);
+                    getStateSceneNode().attachChild(soldier);
+                    soldier.move(-2+index*4f,0,1);
+                });
+            } else if (m instanceof OnLeaveLobby onLeave){
+                ThreadingTools.enqueue(()->{
+                    getStateSceneNode().detachChildNamed("player_"+onLeave.getIndexInLobby());
+                });
+            } else if (m instanceof OnJoinLobby onJoin){
+                onJoin.getLobbyIndex2classIndex().forEach(
+                        (index,classIndex) -> {
+                            var soldier = createSoldier(assetManager);
+                            soldier.setName("player_" + index);
+                            ThreadingTools.enqueue(()->{
+                                getStateSceneNode().detachChildNamed("player_"+index);
+                                getStateSceneNode().attachChild(soldier);
+                                soldier.move(-2+index*4f,0,1);
+                            });
+                        }
+
+                );
+
+
+            }
+
+
+        }
+    };
 
 
     @Override
@@ -84,9 +127,6 @@ public class ClientLobbyState extends MenuState {
         floor.setMaterial(mat);
 
         stateSceneNode.attachChild(floor);
-
-        var assetManager = application.getAssetManager();
-        stateSceneNode.attachChild(createSoldier(assetManager));
     }
 
     public void setupModelLight(Node node) {
@@ -346,11 +386,14 @@ public class ClientLobbyState extends MenuState {
     @Override
     protected void onEnable() {
         super.onEnable();
+        NetworkSerialization.initializeMessageSerializers();
 
         var ip = "127.0.0.1";
         try {
-            client = Network.connectToServer(ip, NetworkConstants.TCP_PORT, NetworkConstants.UDP_PORT);
+            client = Network.connectToServer(ip, NetworkConstants.TCP_PORT);
+            client.addClientStateListener(this);
             client.start();
+            client.addMessageListener(lobbyMessageListener);
         } catch (IOException e) {
             throw new RuntimeException("Failed to connect to server: " + e.getMessage());
         }
@@ -368,6 +411,8 @@ public class ClientLobbyState extends MenuState {
     protected void onDisable() {
         super.onDisable();
         if (client != null) {
+            client.removeClientStateListener(this);
+            client.removeMessageListener(lobbyMessageListener);
             client.close();
         }
         CameraConstants.applyDefaultTransform(getApplication().getCamera());
@@ -489,5 +534,15 @@ public class ClientLobbyState extends MenuState {
         armatureSpatial.addControl(skinningControl);
         // wazne! skinning control musi byc PO controlu ktory ustawia rotacje kosci
         return armatureRootNode;
+    }
+
+    @Override
+    public void clientConnected(Client c) {
+
+    }
+
+    @Override
+    public void clientDisconnected(Client c, DisconnectInfo info) {
+
     }
 }
