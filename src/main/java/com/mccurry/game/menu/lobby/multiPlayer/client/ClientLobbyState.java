@@ -50,6 +50,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.mccurry.game.menu.lobby.LobbyUtil.getViewmodelLobbyPosition;
 import static com.mccurry.game.menu.lobby.multiPlayer.client.LocaleConstants.LOCALE_KEY_CONFIRM_READY;
 import static com.mccurry.game.shared.ui.util.TextureUtil.toGrayscale;
 
@@ -70,36 +71,36 @@ public class ClientLobbyState extends MenuState implements ClientStateListener {
 
         @Override
         public void messageReceived(Client source, Message m) {
-            if(m instanceof LobbyPlayerClassAssigned pca){
-                var index = pca.getIndexInLobby();
+            if (m instanceof LobbyPlayerClassAssigned pca) {
+                var leavingPlayerIndex = pca.getIndexInLobby();
 
                 var soldier = createSoldier(assetManager);
-                soldier.setName("player_" + index);
-                ThreadingTools.enqueue(()->{
-
-                    getStateSceneNode().detachChildNamed("player_"+index);
+                soldier.setName("player_" + leavingPlayerIndex);
+                ThreadingTools.enqueue(() -> {
+                    getStateSceneNode().detachChildNamed("player_" + leavingPlayerIndex);
                     getStateSceneNode().attachChild(soldier);
-                    soldier.move(-2+index*4f,0,1);
+                    soldier.move(getViewmodelLobbyPosition(leavingPlayerIndex));
                 });
-            } else if (m instanceof OnLeaveLobby onLeave){
-                ThreadingTools.enqueue(()->{
-                    getStateSceneNode().detachChildNamed("player_"+onLeave.getIndexInLobby());
+            } else if (m instanceof OnLeaveLobby onLeave) {
+                ThreadingTools.enqueue(() -> {
+                    getStateSceneNode().detachChildNamed("player_" + onLeave.getIndexInLobby());
                 });
-            } else if (m instanceof OnJoinLobby onJoin){
-                onJoin.getLobbyIndex2classIndex().forEach(
-                        (index,classIndex) -> {
-                            var soldier = createSoldier(assetManager);
-                            soldier.setName("player_" + index);
-                            ThreadingTools.enqueue(()->{
-                                getStateSceneNode().detachChildNamed("player_"+index);
-                                getStateSceneNode().attachChild(soldier);
-                                soldier.move(-2+index*4f,0,1);
-                            });
-                        }
+            } else if (m instanceof OnJoinLobby onJoin) {
+                var lobbyIndices = onJoin.getLobbyIndices();
+                var classIndices = onJoin.getClassIndices();
 
-                );
+                for (int i = 0; i < lobbyIndices.size(); i++) {
+                    var playerIndex = lobbyIndices.get(i);
+                    var classIndex = classIndices.get(i);
 
-
+                    var soldier = createSoldier(assetManager);
+                    soldier.setName("player_" + playerIndex);
+                    ThreadingTools.enqueue(() -> {
+                        getStateSceneNode().detachChildNamed("player_" + playerIndex);
+                        getStateSceneNode().attachChild(soldier);
+                        soldier.move(getViewmodelLobbyPosition(playerIndex));
+                    });
+                }
             }
 
 
@@ -423,7 +424,7 @@ public class ClientLobbyState extends MenuState implements ClientStateListener {
         orchestrationBus.publish(new PlayGlobalSoundRequestEvent(GlobalSoundEntry.MENU_BUTTON_CLICK), null);
     }
 
-    private Node createSoldier(AssetManager assetManager){
+    private Node createSoldier(AssetManager assetManager) {
         var armatureRootNode = (Node) assetManager.loadModel("Models/HumanArmature/HumanArmature.j3o");
         setupModelLight(armatureRootNode);
 

@@ -52,14 +52,17 @@ import com.simsilica.lemur.component.SpringGridLayout;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static com.mccurry.game.menu.lobby.LobbyUtil.getViewmodelLobbyPosition;
 import static com.mccurry.game.menu.lobby.multiPlayer.host.LocaleConstants.LOCALE_KEY_START_GAME;
 import static com.mccurry.game.shared.ui.util.TextureUtil.toGrayscale;
 
 public class HostLobbyState extends MenuState implements ConnectionListener {
+    private static final int HOST_PLAYER_INDEX = 0;
     private Server server;
     private ClientRegistry clientRegistry = new ClientRegistry(3);
     private EventBus orchestrationBus;
@@ -109,7 +112,10 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
         stateSceneNode.attachChild(floor);
 
         var assetManager = application.getAssetManager();
-        stateSceneNode.attachChild(createSoldier(assetManager));
+        var hostSoldier = createSoldier(assetManager);
+        hostSoldier.setName("player_0");
+        hostSoldier.move(getViewmodelLobbyPosition(HOST_PLAYER_INDEX));
+        stateSceneNode.attachChild(hostSoldier);
     }
 
     public void setupModelLight(Node node) {
@@ -554,22 +560,27 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
             }
             myClassIndex++;
         }
-        ;
 
-        var allPlayersExcludingHost = server.getConnections().stream()
-                .collect(Collectors.toMap(
-                        hc -> clientRegistry.getClientIndex(hc),
-                        hc -> 0 // clas index
-                ));
 
-        server.broadcast(new OnJoinLobby(myClassIndex, allPlayersExcludingHost));
+        var lobbyIndices = new ArrayList<Integer>();
+        lobbyIndices.add(HOST_PLAYER_INDEX);
+        lobbyIndices.addAll(server.getConnections().stream().map(hc -> clientRegistry.getClientIndex(hc) + 1).toList());
+
+        var playerClassIndices = new ArrayList<Integer>();
+        playerClassIndices.add(myClassIndex);
+        playerClassIndices.addAll(server.getConnections().stream().map(hc -> 0).toList());
+
+
+
+        server.broadcast(new OnJoinLobby(lobbyIndices, playerClassIndices));
 
         var soldier = createSoldier(assetManager);
-        soldier.setName("player_" + index);
-        System.out.println("player_" + index + " joined!");
+        var newPlayerIndex = index+1;
+        soldier.setName("player_" + newPlayerIndex);
+        System.out.println("player_" + newPlayerIndex + " joined!");
         ThreadingTools.enqueue(() -> {
             getStateSceneNode().attachChild(soldier);
-            soldier.move(-2 + index * 4f, 0, 1);
+            soldier.move(getViewmodelLobbyPosition(newPlayerIndex)); // new player index (not local client index)
         });
     }
 
@@ -580,14 +591,16 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
         if (index == null) { // i.e the client got kicked because it tried to be the 5th player
             return;
         }
-        System.out.println("player_" + index + " left!");
+
+        final var leavingPlayerIndex = index+1; // because host is index 0...
+        System.out.println("player_" + leavingPlayerIndex + " left!");
 
         clientRegistry.deregisterClient(conn);
 
-        server.broadcast(new OnLeaveLobby(index));
+        server.broadcast(new OnLeaveLobby(leavingPlayerIndex));
 
         ThreadingTools.enqueue(() -> {
-            getStateSceneNode().detachChildNamed("player_" + index);
+            getStateSceneNode().detachChildNamed("player_" + leavingPlayerIndex);
         });
     }
 }
