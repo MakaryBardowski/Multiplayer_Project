@@ -2,19 +2,21 @@ package com.mccurry.game.shared.settings.elements.option;
 
 import com.jme3.asset.AssetManager;
 import com.jme3.math.Vector3f;
-import com.mccurry.game.shared.ui.elements.UiScalableSelector;
-import com.mccurry.game.shared.ui.util.FontUtil;
-import com.mccurry.game.shared.ui.util.TextureUtil;
+import com.mccurry.game.Main;
+import com.mccurry.pixelui.element.GuiScaleSupplier;
+import com.mccurry.pixelui.element.dropdown.DropdownItemData;
+import com.mccurry.pixelui.element.dropdown.PixelDropdown;
+import com.mccurry.pixelui.model.PixelFont;
+import com.mccurry.pixelui.model.PixelTexture;
 import com.simsilica.lemur.Command;
 import com.simsilica.lemur.ListBox;
-import com.simsilica.lemur.Selector;
 import com.simsilica.lemur.core.VersionedList;
 
 import java.util.List;
 
 
 public class OptionDropdownSelector<T> extends OptionSelector {
-    private final Selector<T> selector;
+    private final PixelDropdown<T> selector;
 
     public OptionDropdownSelector(
             String optionName,
@@ -24,9 +26,13 @@ public class OptionDropdownSelector<T> extends OptionSelector {
             Command<ListBox> onDropdownClick,
             AssetManager assetManager) {
         super(optionName, assetManager);
-        var font = FontUtil.loadPixelPerfectFont(assetManager,"Interface/Fonts/settings/settings7px.fnt");
-        var background = TextureUtil.loadPixelPerfectTexture(assetManager, "Interface/GUI/Settings/SettingSelectorBackground.png");
-        selector = new UiScalableSelector<>(VersionedList.wrap(list),stringTransform,font,background);
+
+        selector = new PixelDropdown<>(
+                new DropdownItemData<>(VersionedList.wrap(list),stringTransform),
+                PixelFont.of(assetManager, "Interface/Fonts/settings/settings7px.fnt"),
+                PixelTexture.of(assetManager, "Interface/GUI/Settings/SettingSelectorBackground.png"),
+                new GuiScaleSupplier(Main::getGuiScale)
+        );
         selector.setMaximumVisibleItems(maxVisibleItems);
 
         selector.getListBox().addClickCommands(onDropdownClick);

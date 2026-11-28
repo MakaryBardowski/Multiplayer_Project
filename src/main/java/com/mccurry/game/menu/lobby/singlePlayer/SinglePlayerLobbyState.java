@@ -28,11 +28,11 @@ import com.mccurry.game.menu.lobby.model.SelectablePlayerClass;
 import com.mccurry.game.orchestrator.GameStateOrchestrator;
 import com.mccurry.game.shared.settings.model.ResolutionSettings;
 import com.mccurry.game.shared.ui.MenuState;
-import com.mccurry.game.shared.ui.MenuType;
-import com.mccurry.game.shared.ui.util.FontUtil;
 import com.mccurry.game.shared.ui.util.TextureUtil;
 import com.mccurry.game.sound.event.PlayGlobalSoundRequestEvent;
 import com.mccurry.game.sound.model.global.GlobalSoundEntry;
+import com.mccurry.pixelui.model.PixelFont;
+import com.mccurry.pixelui.model.PixelTexture;
 import com.simsilica.lemur.*;
 import com.simsilica.lemur.component.BoxLayout;
 import com.simsilica.lemur.component.QuadBackgroundComponent;
@@ -121,7 +121,7 @@ public class SinglePlayerLobbyState extends MenuState {
                                                              @Override
                                                              protected void controlUpdate(float deltaTime) {
                                                                  var maxDownPitch = 80 * FastMath.DEG_TO_RAD;
-                                                                 var maxUpPitch = 70*FastMath.DEG_TO_RAD;
+                                                                 var maxUpPitch = 70 * FastMath.DEG_TO_RAD;
                                                                  if (up) {
                                                                      pitch += 90 * deltaTime * FastMath.DEG_TO_RAD;
                                                                      if (pitch >= maxUpPitch) {
@@ -153,29 +153,29 @@ public class SinglePlayerLobbyState extends MenuState {
 
 
                                                                  var torsoPitchFraction = 0.3f;
-                                                                 var headPitchFraction = 1f/3f;
-                                                                 var handsPitchFraction = 1 - torsoPitchFraction-0.1f; // because hands are attached to torso, the sum is = pitch instead of rotating both by pitch
+                                                                 var headPitchFraction = 1f / 3f;
+                                                                 var handsPitchFraction = 1 - torsoPitchFraction - 0.1f; // because hands are attached to torso, the sum is = pitch instead of rotating both by pitch
 
 
-                                                                 if(pitch > 0*FastMath.DEG_TO_RAD){
+                                                                 if (pitch > 0 * FastMath.DEG_TO_RAD) {
                                                                      torsoPitchFraction = 0.4f;
                                                                      headPitchFraction = 0.3f;
-                                                                     handsPitchFraction = 1 - torsoPitchFraction-0.2f;
+                                                                     handsPitchFraction = 1 - torsoPitchFraction - 0.2f;
                                                                  }
 
 
                                                                  // rotate around heads local X axis
                                                                  var headXAxis = head.getLocalRotation().mult(Vector3f.UNIT_X);
-                                                                 var handsPitchQuat = new Quaternion().fromAngleAxis(pitch*handsPitchFraction, headXAxis);
+                                                                 var handsPitchQuat = new Quaternion().fromAngleAxis(pitch * handsPitchFraction, headXAxis);
                                                                  upperArmR.setLocalRotation(handsPitchQuat.mult(upperArmR.getLocalRotation()));
                                                                  upperArmL.setLocalRotation(handsPitchQuat.mult(upperArmL.getLocalRotation()));
 
-                                                                 var headPitchQuat = new Quaternion().fromAngleAxis(pitch*headPitchFraction, headXAxis);
+                                                                 var headPitchQuat = new Quaternion().fromAngleAxis(pitch * headPitchFraction, headXAxis);
                                                                  head.setLocalRotation(headPitchQuat.mult(head.getLocalRotation()));
 
 
                                                                  var torsoXAxis = torso.getLocalRotation().mult(Vector3f.UNIT_X);
-                                                                 var torsoPitch = new Quaternion().fromAngleAxis(pitch *torsoPitchFraction, torsoXAxis);
+                                                                 var torsoPitch = new Quaternion().fromAngleAxis(pitch * torsoPitchFraction, torsoXAxis);
                                                                  torso.setLocalRotation(torsoPitch.mult(torso.getLocalRotation()));
 
 
@@ -281,7 +281,7 @@ public class SinglePlayerLobbyState extends MenuState {
         var classSelectionContainer = new Container();
         classSelectionContainer.setBackground(
                 new QuadBackgroundComponent(
-                        TextureUtil.loadPixelPerfectTexture(assetManager, "Interface/GUI/Lobby/ClassPanel.png")
+                        PixelTexture.of(assetManager, "Interface/GUI/Lobby/ClassPanel.png").getTexture()
                 )
         );
         classSelectionContainer.setPreferredSize(new Vector3f(137, 71, 1));
@@ -333,20 +333,20 @@ public class SinglePlayerLobbyState extends MenuState {
         classDetailsPanel.setInsets(new Insets3f(0, 0, 0, 0));
         classDetailsPanel.setBackground(
                 new QuadBackgroundComponent(
-                        TextureUtil.loadPixelPerfectTexture(assetManager, "Interface/GUI/Lobby/ClassDetailsPanel.png")
+                        PixelTexture.of(assetManager, "Interface/GUI/Lobby/ClassDetailsPanel.png").getTexture()
                 )
         );
 
         classNameLabel = new Label(null);
         classNameLabel.setBackground(new QuadBackgroundComponent(
-                TextureUtil.loadPixelPerfectTexture(assetManager, "Interface/GUI/Settings/SettingsTabButton.png")
+                PixelTexture.of(assetManager, "Interface/GUI/Settings/SettingsTabButton.png").getTexture()
         ));
         classNameLabel.setPreferredSize(new Vector3f(90, 18, 1));
         classNameLabel.setInsets(new Insets3f(0, 23, 0, 24));
         classNameLabel.setTextVAlignment(VAlignment.Center);
         classNameLabel.setTextHAlignment(HAlignment.Center);
 
-        var font = FontUtil.loadPixelPerfectFont(assetManager, "Interface/Fonts/settings/settings7px.fnt");
+        var font = PixelFont.of(assetManager, "Interface/Fonts/settings/settings7px.fnt").getBitmapFont();
         classNameLabel.setFont(font);
         classNameLabel.setColor(ColorRGBA.White.clone());
 
@@ -432,16 +432,14 @@ public class SinglePlayerLobbyState extends MenuState {
         b.setInsets(new Insets3f(0, 0, 0, 0));
         b.setBackground(
                 new QuadBackgroundComponent(
-                        TextureUtil.loadPixelPerfectTexture(assetManager, playerClass.getIconPath()
-                        )
+                            PixelTexture.of(assetManager, playerClass.getIconPath()).getTexture()
                 )
         );
         b.addClickCommands(
                 clickedButton -> {
                     clickedButton.setBackground(
                             new QuadBackgroundComponent(
-                                    TextureUtil.loadPixelPerfectTexture(assetManager, playerClass.getSelecedIconPath()
-                                    )
+                                    PixelTexture.of(assetManager, playerClass.getSelecedIconPath()).getTexture()
                             )
                     );
 
@@ -457,8 +455,7 @@ public class SinglePlayerLobbyState extends MenuState {
                         if (button1 != clickedButton) {
                             button1.setBackground(
                                     new QuadBackgroundComponent(
-                                            TextureUtil.loadPixelPerfectTexture(assetManager, buttonClass.getIconPath()
-                                            )
+                                            PixelTexture.of(assetManager, buttonClass.getIconPath()).getTexture()
                                     )
                             );
                         }

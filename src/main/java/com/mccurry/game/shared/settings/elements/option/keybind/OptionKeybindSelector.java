@@ -10,8 +10,9 @@ import com.mccurry.game.keyBinding.model.PlayerAction;
 import com.mccurry.game.shared.settings.elements.UserSettingsPopulated;
 import com.mccurry.game.shared.settings.elements.option.OptionSelector;
 import com.mccurry.game.shared.settings.model.UserSettings;
-import com.mccurry.game.shared.ui.util.FontUtil;
 import com.mccurry.game.shared.ui.util.TextureUtil;
+import com.mccurry.pixelui.model.PixelFont;
+import com.mccurry.pixelui.model.PixelTexture;
 import com.simsilica.lemur.*;
 import com.simsilica.lemur.component.QuadBackgroundComponent;
 import lombok.Getter;
@@ -31,8 +32,8 @@ public class OptionKeybindSelector extends OptionSelector implements UserSetting
             InputManager inputManager,
             AssetManager assetManager) {
         super(optionName, assetManager);
-        var font = FontUtil.loadPixelPerfectFont(assetManager, "Interface/Fonts/settings/settings7px.fnt");
-        var background = TextureUtil.loadPixelPerfectTexture(assetManager, "Interface/GUI/Settings/SettingSelectorBackground.png");
+        var font = PixelFont.of(assetManager, "Interface/Fonts/settings/settings7px.fnt").getBitmapFont();
+        var background = PixelTexture.of(assetManager, "Interface/GUI/Settings/SettingSelectorBackground.png").getTexture();
 //        bindButton = new Button(keyBindingService.getKeyBindForAction(playerAction).getKeyName());
         bindButton = new Button("");
         bindButton.setColor(ColorRGBA.White);

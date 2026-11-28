@@ -8,8 +8,7 @@ import com.mccurry.game.boot.events.AssetLoadingPercentAdvanceEvent;
 import com.mccurry.game.boot.events.BootUiStateSetupCompleteEvent;
 import com.mccurry.game.boot.events.AssetLoadingCompleteEvent;
 import com.mccurry.game.console.event.AttachConsoleListenerEvent;
-import com.simsilica.lemur.GuiGlobals;
-import com.simsilica.lemur.style.BaseStyles;
+import com.mccurry.pixelui.PixelUi;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.Nullable;
@@ -48,9 +47,7 @@ public class AssetLoader implements AsyncEventHandler<BootUiStateSetupCompleteEv
             var assetCounter = new AtomicInteger();
 
             var lemurLibLoader = Thread.ofVirtual().start( () -> {
-                GuiGlobals.initialize(simpleApplication);
-                BaseStyles.loadGlassStyle();
-                GuiGlobals.getInstance().getStyles().setDefaultStyle("glass");
+                PixelUi.initialize(simpleApplication, "glass");
                 publishNextAssetLoadedEvent(allAssetsNum,assetCounter);
             });
 

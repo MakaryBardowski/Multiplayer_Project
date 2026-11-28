@@ -40,11 +40,12 @@ import com.mccurry.game.network.message.OnLeaveLobby;
 import com.mccurry.game.orchestrator.GameStateOrchestrator;
 import com.mccurry.game.shared.settings.model.ResolutionSettings;
 import com.mccurry.game.shared.ui.MenuState;
-import com.mccurry.game.shared.ui.util.FontUtil;
 import com.mccurry.game.shared.ui.util.TextureUtil;
 import com.mccurry.game.sound.event.PlayGlobalSoundRequestEvent;
 import com.mccurry.game.sound.model.global.GlobalSoundEntry;
 import com.mccurry.game.threading.ThreadingTools;
+import com.mccurry.pixelui.model.PixelFont;
+import com.mccurry.pixelui.model.PixelTexture;
 import com.simsilica.lemur.*;
 import com.simsilica.lemur.component.BoxLayout;
 import com.simsilica.lemur.component.QuadBackgroundComponent;
@@ -55,7 +56,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import static com.mccurry.game.menu.lobby.LobbyUtil.getViewmodelLobbyPosition;
 import static com.mccurry.game.menu.lobby.multiPlayer.host.LocaleConstants.LOCALE_KEY_START_GAME;
@@ -183,7 +183,7 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
         var classSelectionContainer = new Container();
         classSelectionContainer.setBackground(
                 new QuadBackgroundComponent(
-                        TextureUtil.loadPixelPerfectTexture(assetManager, "Interface/GUI/Lobby/ClassPanel.png")
+                        PixelTexture.of(assetManager, "Interface/GUI/Lobby/ClassPanel.png").getTexture()
                 )
         );
         classSelectionContainer.setPreferredSize(new Vector3f(137, 71, 1));
@@ -235,20 +235,20 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
         classDetailsPanel.setInsets(new Insets3f(0, 0, 0, 0));
         classDetailsPanel.setBackground(
                 new QuadBackgroundComponent(
-                        TextureUtil.loadPixelPerfectTexture(assetManager, "Interface/GUI/Lobby/ClassDetailsPanel.png")
+                        PixelTexture.of(assetManager, "Interface/GUI/Lobby/ClassDetailsPanel.png").getTexture()
                 )
         );
 
         classNameLabel = new Label(null);
         classNameLabel.setBackground(new QuadBackgroundComponent(
-                TextureUtil.loadPixelPerfectTexture(assetManager, "Interface/GUI/Settings/SettingsTabButton.png")
+                PixelTexture.of(assetManager, "Interface/GUI/Settings/SettingsTabButton.png").getTexture()
         ));
         classNameLabel.setPreferredSize(new Vector3f(90, 18, 1));
         classNameLabel.setInsets(new Insets3f(0, 23, 0, 24));
         classNameLabel.setTextVAlignment(VAlignment.Center);
         classNameLabel.setTextHAlignment(HAlignment.Center);
 
-        var font = FontUtil.loadPixelPerfectFont(assetManager, "Interface/Fonts/settings/settings7px.fnt");
+        var font = PixelFont.of(assetManager, "Interface/Fonts/settings/settings7px.fnt").getBitmapFont();
         classNameLabel.setFont(font);
         classNameLabel.setColor(ColorRGBA.White.clone());
 
@@ -334,16 +334,14 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
         b.setInsets(new Insets3f(0, 0, 0, 0));
         b.setBackground(
                 new QuadBackgroundComponent(
-                        TextureUtil.loadPixelPerfectTexture(assetManager, playerClass.getIconPath()
-                        )
+                        PixelTexture.of(assetManager, playerClass.getIconPath()).getTexture()
                 )
         );
         b.addClickCommands(
                 clickedButton -> {
                     clickedButton.setBackground(
                             new QuadBackgroundComponent(
-                                    TextureUtil.loadPixelPerfectTexture(assetManager, playerClass.getSelecedIconPath()
-                                    )
+                                    PixelTexture.of(assetManager, playerClass.getSelecedIconPath()).getTexture()
                             )
                     );
 
@@ -359,8 +357,7 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
                         if (button1 != clickedButton) {
                             button1.setBackground(
                                     new QuadBackgroundComponent(
-                                            TextureUtil.loadPixelPerfectTexture(assetManager, buttonClass.getIconPath()
-                                            )
+                                            PixelTexture.of(assetManager, buttonClass.getIconPath()).getTexture()
                                     )
                             );
                         }

@@ -4,7 +4,7 @@ import com.jme3.asset.AssetManager;
 import com.jme3.math.ColorRGBA;
 import com.jme3.math.Vector3f;
 import com.mccurry.game.shared.ui.util.ContainerUtil;
-import com.mccurry.game.shared.ui.util.FontUtil;
+import com.mccurry.pixelui.model.PixelFont;
 import com.simsilica.lemur.*;
 import com.simsilica.lemur.component.BoxLayout;
 
@@ -25,7 +25,7 @@ public abstract class OptionSelector extends Container {
         label.setColor(ColorRGBA.White);
         label.setTextHAlignment(HAlignment.Left);
 
-        var resolutionLabelFont = FontUtil.loadPixelPerfectFont(assetManager,"Interface/Fonts/settings/settings7px.fnt");;
+        var resolutionLabelFont = PixelFont.of(assetManager,"Interface/Fonts/settings/settings7px.fnt").getBitmapFont();
         label.setFont(resolutionLabelFont);
 
         label.setTextVAlignment(VAlignment.Center);

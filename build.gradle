@@ -8,7 +8,14 @@ group 'com.mygame'
 version '0.0.93'
 
 mainClassName = "com.mccurry.game.Main"
-//mainClassName = "dirty.client.Main"
+
+sourceSets {
+    main {
+        java {
+            exclude("dirty/**")
+        }
+    }
+}
 
 repositories {
     mavenCentral()
@@ -46,6 +53,7 @@ dependencies {
     implementation 'org.mccurry:game-lib-map'
     implementation 'org.mccurry:game-lib-serde'
     implementation 'com.mccurry:game-lib-events'
+    implementation 'com.mccurry:game-lib-pixelui'
     implementation 'org.example:McCurryRandom'
 
     implementation("org.jetbrains:annotations:26.0.2-1")

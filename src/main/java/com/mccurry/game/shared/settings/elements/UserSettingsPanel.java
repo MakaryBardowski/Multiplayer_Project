@@ -16,7 +16,7 @@ import com.mccurry.game.shared.settings.elements.settingsTab.SoundSettingsTab;
 import com.mccurry.game.shared.settings.event.MainThreadSettingsAppliedEvent;
 import com.mccurry.game.shared.settings.model.UserSettings;
 import com.mccurry.game.shared.ui.MenuType;
-import com.mccurry.game.shared.ui.util.FontUtil;
+import com.mccurry.pixelui.model.PixelFont;
 import com.simsilica.lemur.*;
 import com.simsilica.lemur.component.BoxLayout;
 import com.simsilica.lemur.component.QuadBackgroundComponent;
@@ -62,7 +62,7 @@ public class UserSettingsPanel extends Container implements UserSettingsPopulate
         backgroundComponent.setTexture(buttonTexture);
         this.setBackground(backgroundComponent);
 
-        var headerFont = FontUtil.loadPixelPerfectFont(assetManager, "Interface/Fonts/pixel20.fnt");
+        var headerFont = PixelFont.of(assetManager, "Interface/Fonts/pixel20.fnt").getBitmapFont();
         var textColor = ColorRGBA.White.clone();
 
         headerContainer = noBackgroundContainer();
@@ -240,7 +240,7 @@ public class UserSettingsPanel extends Container implements UserSettingsPopulate
         button.setBackground(backgroundComponent);
 
 
-        var buttonFont = FontUtil.loadPixelPerfectFont(assetManager, "Interface/Fonts/settings/settings7px.fnt");
+        var buttonFont = PixelFont.of(assetManager, "Interface/Fonts/settings/settings7px.fnt").getBitmapFont();
         button.setLocalTranslation(0, 0, 1);
 
         button.setTextHAlignment(HAlignment.Center);

@@ -14,7 +14,7 @@ public enum ResolutionSettings {
     final int height;
     final int uiScale;
 
-    ResolutionSettings(int width, int height, int uiScale){
+    ResolutionSettings(int width, int height, int uiScale){ 
         this.width = width;
         this.height = height;
         this.uiScale = uiScale;
