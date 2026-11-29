@@ -5,7 +5,6 @@ import com.jme3.asset.AssetManager;
 import com.jme3.math.ColorRGBA;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Node;
-import com.jme3.texture.Texture;
 import com.mccurry.events.core.EventBus;
 import com.mccurry.game.locale.LocalizedString;
 import com.mccurry.game.menu.main.event.OpenMenuRequestEvent;
@@ -15,11 +14,12 @@ import com.mccurry.game.shared.ui.MenuState;
 import com.mccurry.game.shared.ui.MenuType;
 import com.mccurry.game.sound.event.PlayGlobalSoundRequestEvent;
 import com.mccurry.game.sound.model.global.GlobalSoundEntry;
-import com.simsilica.lemur.Button;
-import com.simsilica.lemur.Command;
-import com.simsilica.lemur.HAlignment;
-import com.simsilica.lemur.VAlignment;
-import com.simsilica.lemur.component.QuadBackgroundComponent;
+import com.mccurry.pixelui.element.PixelUiCommand;
+import com.mccurry.pixelui.element.button.PixelButton;
+import com.mccurry.pixelui.model.HTextAlignment;
+import com.mccurry.pixelui.model.PixelFont;
+import com.mccurry.pixelui.model.PixelTexture;
+import com.mccurry.pixelui.model.VTextAlignment;
 import org.jetbrains.annotations.Nullable;
 
 import static com.mccurry.game.menu.gamemodeSelector.LocaleConstants.*;
@@ -40,13 +40,13 @@ public class GamemodeSelectorState extends MenuState {
         var joinMultiplayer = newGamemodeButton(LOCALE_KEY_JOIN_MULTIPLAYER, null, true);
 
         var baseResolution = ResolutionSettings.R_640x360;
-        var buttonSize = singlePlayer.getPreferredSize();
-        var buttonX = ((int)(baseResolution.getWidth() * 0.98f)) - buttonSize.getX();
+
+        var buttonX = ((int)(baseResolution.getWidth() * 0.98f)) - singlePlayer.getWidth();
 
 
         singlePlayer.setLocalTranslation(new Vector3f(buttonX, 240,1));
 
-        singlePlayer.addClickCommands(
+        singlePlayer.addOnClick(
                 button -> {
                     orchestrationBus.publish(
                             OpenMenuRequestEvent.builder()
@@ -58,7 +58,7 @@ public class GamemodeSelectorState extends MenuState {
         );
 
         joinMultiplayer.setLocalTranslation(new Vector3f(buttonX, 190,1));
-        joinMultiplayer.addClickCommands(button -> {
+        joinMultiplayer.addOnClick(button -> {
             orchestrationBus.publish(
                     OpenMenuRequestEvent.builder()
                             .menuType(MenuType.LOBBY_CLIENT)
@@ -68,7 +68,7 @@ public class GamemodeSelectorState extends MenuState {
         });
 
         hostMultiplayer.setLocalTranslation(new Vector3f(buttonX, 140,1));
-        hostMultiplayer.addClickCommands(button -> {
+        hostMultiplayer.addOnClick(button -> {
             orchestrationBus.publish(
                     OpenMenuRequestEvent.builder()
                             .menuType(MenuType.LOBBY_HOST)
@@ -86,27 +86,23 @@ public class GamemodeSelectorState extends MenuState {
     }
 
 
-    private Button newGamemodeButton(
+    private PixelButton newGamemodeButton(
             String localeKey,
-            @Nullable Command<Button> onClick,
+            @Nullable PixelUiCommand<PixelButton> onClick,
             boolean enabled
     ) {
-        var button = new Button(LocalizedString.get(localeKey));
-        button.setPreferredSize(new Vector3f(120, 36, 1));
+        var button = new PixelButton(LocalizedString.get(localeKey));
         button.setUserData(METADATA_LOCALE_KEY,localeKey);
-        button.setTextVAlignment(VAlignment.Center);
-        button.setTextHAlignment(HAlignment.Center);
-        button.setHighlightColor(ColorRGBA.Red.clone());
+        button.setTextVAlignment(VTextAlignment.CENTER);
+        button.setTextHAlignment(HTextAlignment.CENTER);
+        button.setHoverColor(ColorRGBA.Red.clone());
         button.setFocusColor(ColorRGBA.Red.clone());
 
-        var font = assetManager.loadFont("Interface/Fonts/pixelFlat11.fnt");
-        Texture fontTex =  font.getPage(0).getTextureParam("ColorMap").getTextureValue();
-        fontTex.setMagFilter(Texture.MagFilter.Nearest);
-        fontTex.setMinFilter(Texture.MinFilter.NearestNoMipMaps);
+        var font = PixelFont.of(assetManager,"Interface/Fonts/pixelFlat11.fnt");
         button.setFont(font);
-        button.setColor(ColorRGBA.White.clone());
+        button.setTextColor(ColorRGBA.White.clone());
 
-        Command<Button> defaultClickCommand;
+        PixelUiCommand<PixelButton> defaultClickCommand;
 
         if (onClick != null) {
             defaultClickCommand = source -> {
@@ -119,23 +115,18 @@ public class GamemodeSelectorState extends MenuState {
             };
         }
 
-        button.addClickCommands(defaultClickCommand);
+        button.addOnClick(defaultClickCommand);
 
 
-        var buttonTexture = assetManager.loadTexture("Interface/GUI/MainMenu/MainMenuButton.png");
+        var pixelTexture = PixelTexture.of(assetManager, "Interface/GUI/MainMenu/MainMenuButton.png");
 
         if (!enabled) {
-            button.setColor(ColorRGBA.DarkGray);
+            button.setTextColor(ColorRGBA.DarkGray);
             button.setEnabled(false);
-            buttonTexture = toGrayscale(buttonTexture);
+            pixelTexture = PixelTexture.of(toGrayscale(pixelTexture.getTexture()));
         }
 
-        buttonTexture.setMagFilter(Texture.MagFilter.Nearest);
-        buttonTexture.setMinFilter(Texture.MinFilter.NearestNoMipMaps);
-        var backgroundComponent = new QuadBackgroundComponent();
-        backgroundComponent.setTexture(buttonTexture);
-        button.setBackground(backgroundComponent);
-
+        button.setTexture(pixelTexture);
 
         return button;
     }
