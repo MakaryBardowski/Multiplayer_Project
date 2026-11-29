@@ -1,9 +1,9 @@
 package com.mccurry.game.shared.cursor;
 
-import com.simsilica.lemur.GuiGlobals;
+import com.mccurry.pixelui.cursor.CursorManagement;
 
 public class CursorService {
     public static void cursorEnabled(boolean enabled){
-        GuiGlobals.getInstance().setCursorEventsEnabled(enabled);
+        CursorManagement.setEnabled(enabled);
     }
 }

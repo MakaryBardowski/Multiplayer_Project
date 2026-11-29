@@ -11,7 +11,6 @@ import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
 import com.jme3.scene.Spatial;
 import com.jme3.scene.shape.Quad;
-import com.jme3.texture.Texture;
 import com.mccurry.events.core.EventBus;
 import com.mccurry.game.gameplay.event.CloseGameEvent;
 import com.mccurry.game.gameplay.menu.pausemenu.event.GameplayChangePauseStateRequest;
@@ -26,11 +25,12 @@ import com.mccurry.game.shared.ui.transition.events.StartScreenFadeInEvent;
 import com.mccurry.game.shared.ui.transition.events.StartScreenFadeOutEvent;
 import com.mccurry.game.sound.event.PlayGlobalSoundRequestEvent;
 import com.mccurry.game.sound.model.global.GlobalSoundEntry;
-import com.simsilica.lemur.Button;
-import com.simsilica.lemur.Command;
-import com.simsilica.lemur.HAlignment;
-import com.simsilica.lemur.VAlignment;
-import com.simsilica.lemur.component.QuadBackgroundComponent;
+import com.mccurry.pixelui.element.PixelUiCommand;
+import com.mccurry.pixelui.element.button.PixelButton;
+import com.mccurry.pixelui.model.HTextAlignment;
+import com.mccurry.pixelui.model.PixelFont;
+import com.mccurry.pixelui.model.PixelTexture;
+import com.mccurry.pixelui.model.VTextAlignment;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,7 +42,7 @@ import static com.mccurry.game.shared.ui.util.TextureUtil.toGrayscale;
 @RequiredArgsConstructor
 public class PauseMenuState extends MenuState {
     private final EventBus orchestrationBus;
-    private final List<Button> buttons = new ArrayList<>();
+    private final List<PixelButton> buttons = new ArrayList<>();
     private Geometry blackBackgroundGeom;
 
     @Override
@@ -90,21 +90,22 @@ public class PauseMenuState extends MenuState {
 
         var buttonIndexPlusOne = 1;
         for (var button : buttons) {
-            var buttonSize = button.getPreferredSize();
+            var buttonSizeY = button.getHeight();
+            var buttonSizeX = button.getWidth();
             Spatial node = button;
             while (node != null) {
                 node = node.getParent();
             }
 
-            var distanceBetweenButtons = (int) buttonSize.getY() * 0.3f;
+            var distanceBetweenButtons = (int) buttonSizeY * 0.3f;
 
-            var buttonX = ((int) (baseResolution.getWidth() * 0.5f)) - ((int)buttonSize.getX()/2);
+            var buttonX = ((int) (baseResolution.getWidth() * 0.5f)) - ((int)buttonSizeX/2);
 
             button.setLocalTranslation(new Vector3f(
                     buttonX,
                     screenHeight - topButtonMargin -
                             ((buttonIndexPlusOne - 1) * distanceBetweenButtons) -
-                            ((buttonIndexPlusOne - 1) * buttonSize.getY()),
+                            ((buttonIndexPlusOne - 1) * buttonSizeY),
                     2
             ));
 
@@ -125,28 +126,24 @@ public class PauseMenuState extends MenuState {
         return overlayGeom;
     }
 
-    private Button newPauseMenuButton(
+    private PixelButton newPauseMenuButton(
             String localeKey,
-            @Nullable Command<Button> onClick,
+            @Nullable PixelUiCommand<PixelButton> onClick,
             boolean enabled
     ) {
         var assetManager = getApplication().getAssetManager();
-        var button = new Button(LocalizedString.get(localeKey));
-        button.setPreferredSize(new Vector3f(120, 36, 1));
+        var button = new PixelButton(LocalizedString.get(localeKey));
         button.setUserData(METADATA_LOCALE_KEY, localeKey);
-        button.setTextVAlignment(VAlignment.Center);
-        button.setTextHAlignment(HAlignment.Center);
-        button.setHighlightColor(ColorRGBA.Red.clone());
+        button.setTextVAlignment(VTextAlignment.CENTER);
+        button.setTextHAlignment(HTextAlignment.CENTER);
+        button.setHoverColor(ColorRGBA.Red.clone());
         button.setFocusColor(ColorRGBA.Red.clone());
 
-        var font = assetManager.loadFont("Interface/Fonts/pixelFlat11.fnt");
-        Texture fontTex = font.getPage(0).getTextureParam("ColorMap").getTextureValue();
-        fontTex.setMagFilter(Texture.MagFilter.Nearest);
-        fontTex.setMinFilter(Texture.MinFilter.NearestNoMipMaps);
+        var font = PixelFont.of(assetManager, "Interface/Fonts/pixelFlat11.fnt");
         button.setFont(font);
-        button.setColor(ColorRGBA.White.clone());
+        button.setTextColor(ColorRGBA.White.clone());
 
-        Command<Button> defaultClickCommand;
+        PixelUiCommand<PixelButton> defaultClickCommand;
 
         if (onClick != null) {
             defaultClickCommand = source -> {
@@ -159,23 +156,17 @@ public class PauseMenuState extends MenuState {
             };
         }
 
-        button.addClickCommands(defaultClickCommand);
+        button.addOnClick(defaultClickCommand);
 
 
-        var buttonTexture = assetManager.loadTexture("Interface/GUI/MainMenu/MainMenuButton.png");
-
+        var pixelTexture = PixelTexture.of(assetManager, "Interface/GUI/MainMenu/MainMenuButton.png");
         if (!enabled) {
-            button.setColor(ColorRGBA.DarkGray);
+            button.setTextColor(ColorRGBA.DarkGray);
             button.setEnabled(false);
-            buttonTexture = toGrayscale(buttonTexture);
+            pixelTexture = PixelTexture.of(toGrayscale(pixelTexture.getTexture()));
         }
 
-        buttonTexture.setMagFilter(Texture.MagFilter.Nearest);
-        buttonTexture.setMinFilter(Texture.MinFilter.NearestNoMipMaps);
-        var backgroundComponent = new QuadBackgroundComponent();
-        backgroundComponent.setTexture(buttonTexture);
-        button.setBackground(backgroundComponent);
-
+        button.setTexture(pixelTexture);
 
         return button;
     }

@@ -13,6 +13,7 @@ import com.mccurry.game.console.event.MainThreadConsoleCallbackEvent;
 import com.mccurry.game.console.model.GameContext;
 import com.mccurry.game.util.event.EventHandlers;
 import com.mccurry.game.util.string.JmeRgbaTagsUtil;
+import com.mccurry.pixelui.PixelUi;
 import com.simsilica.lemur.*;
 import com.simsilica.lemur.component.QuadBackgroundComponent;
 import com.simsilica.lemur.component.TextEntryComponent;

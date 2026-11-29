@@ -18,8 +18,12 @@ import com.mccurry.game.shared.ui.MenuState;
 import com.mccurry.game.shared.ui.MenuType;
 import com.mccurry.game.sound.event.PlayGlobalSoundRequestEvent;
 import com.mccurry.game.sound.model.global.GlobalSoundEntry;
-import com.simsilica.lemur.*;
-import com.simsilica.lemur.component.QuadBackgroundComponent;
+import com.mccurry.pixelui.element.PixelUiCommand;
+import com.mccurry.pixelui.element.button.PixelButton;
+import com.mccurry.pixelui.model.HTextAlignment;
+import com.mccurry.pixelui.model.PixelFont;
+import com.mccurry.pixelui.model.PixelTexture;
+import com.mccurry.pixelui.model.VTextAlignment;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,7 +36,7 @@ import static com.mccurry.game.shared.ui.util.TextureUtil.toGrayscale;
 @RequiredArgsConstructor
 public class MainMenuState extends MenuState {
     private AssetManager assetManager;
-    private final List<Button> buttons = new ArrayList<>();
+    private final List<PixelButton> buttons = new ArrayList<>();
 
     private final EventBus orchestrationBus;
 
@@ -87,7 +91,8 @@ public class MainMenuState extends MenuState {
 
         var buttonIndexPlusOne = 1;
         for (var button : buttons) {
-            var buttonSize = button.getPreferredSize();
+            var buttonSizeY = button.getHeight();
+            var buttonSizeX = button.getWidth();
             Spatial node = button;
             while (node != null) {
                 node = node.getParent();
@@ -95,15 +100,15 @@ public class MainMenuState extends MenuState {
 
             var screenHeight = baseResolution.getHeight();
             var topButtonMargin = (int) screenHeight * 0.19f;
-            var distanceBetweenButtons = (int) buttonSize.getY() * 0.3f;
+            var distanceBetweenButtons = (int) buttonSizeY * 0.3f;
 
-            var buttonX = ((int) (baseResolution.getWidth() * 0.98f)) - buttonSize.getX();
+            var buttonX = ((int) (baseResolution.getWidth() * 0.98f)) - buttonSizeX;
 
             button.setLocalTranslation(new Vector3f(
                     buttonX,
                     screenHeight - topButtonMargin -
                             ((buttonIndexPlusOne - 1) * distanceBetweenButtons) -
-                            ((buttonIndexPlusOne - 1) * buttonSize.getY()),
+                            ((buttonIndexPlusOne - 1) * buttonSizeY),
                     1
             ));
 
@@ -111,27 +116,23 @@ public class MainMenuState extends MenuState {
         }
     }
 
-    private Button newMainMenuButton(
+    private PixelButton newMainMenuButton(
             String localeKey,
-            @Nullable Command<Button> onClick,
+            @Nullable PixelUiCommand<PixelButton> onClick,
             boolean enabled
     ) {
-        var button = new Button(LocalizedString.get(localeKey));
-        button.setPreferredSize(new Vector3f(120, 36, 1));
+        var button = new PixelButton(LocalizedString.get(localeKey));
         button.setUserData(METADATA_LOCALE_KEY, localeKey);
-        button.setTextVAlignment(VAlignment.Center);
-        button.setTextHAlignment(HAlignment.Center);
-        button.setHighlightColor(ColorRGBA.Red.clone());
+        button.setTextVAlignment(VTextAlignment.CENTER);
+        button.setTextHAlignment(HTextAlignment.CENTER);
+        button.setHoverColor(ColorRGBA.Red.clone());
         button.setFocusColor(ColorRGBA.Red.clone());
 
-        var font = assetManager.loadFont("Interface/Fonts/pixelFlat11.fnt");
-        Texture fontTex = font.getPage(0).getTextureParam("ColorMap").getTextureValue();
-        fontTex.setMagFilter(Texture.MagFilter.Nearest);
-        fontTex.setMinFilter(Texture.MinFilter.NearestNoMipMaps);
+        var font = PixelFont.of(assetManager, "Interface/Fonts/pixelFlat11.fnt");
         button.setFont(font);
-        button.setColor(ColorRGBA.White.clone());
+        button.setTextColor(ColorRGBA.White.clone());
 
-        Command<Button> defaultClickCommand;
+        PixelUiCommand<PixelButton> defaultClickCommand;
 
         if (onClick != null) {
             defaultClickCommand = source -> {
@@ -144,22 +145,18 @@ public class MainMenuState extends MenuState {
             };
         }
 
-        button.addClickCommands(defaultClickCommand);
+        button.addOnClick(defaultClickCommand);
 
 
-        var buttonTexture = assetManager.loadTexture("Interface/GUI/MainMenu/MainMenuButton.png");
+        var pixelTexture = PixelTexture.of(assetManager, "Interface/GUI/MainMenu/MainMenuButton.png");
 
         if (!enabled) {
-            button.setColor(ColorRGBA.DarkGray);
+            button.setTextColor(ColorRGBA.DarkGray);
             button.setEnabled(false);
-            buttonTexture = toGrayscale(buttonTexture);
+            pixelTexture = PixelTexture.of(toGrayscale(pixelTexture.getTexture()));
         }
 
-        buttonTexture.setMagFilter(Texture.MagFilter.Nearest);
-        buttonTexture.setMinFilter(Texture.MinFilter.NearestNoMipMaps);
-        var backgroundComponent = new QuadBackgroundComponent();
-        backgroundComponent.setTexture(buttonTexture);
-        button.setBackground(backgroundComponent);
+        button.setTexture(pixelTexture);
 
 
         return button;
