@@ -47,7 +47,7 @@ public class AssetLoader implements AsyncEventHandler<BootUiStateSetupCompleteEv
             var assetCounter = new AtomicInteger();
 
             var lemurLibLoader = Thread.ofVirtual().start( () -> {
-                PixelUi.initialize(simpleApplication, "glass");
+                PixelUi.initialize(simpleApplication, null);
                 publishNextAssetLoadedEvent(allAssetsNum,assetCounter);
             });
 
