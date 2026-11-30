@@ -3,8 +3,6 @@ package com.mccurry.game.shared.settings.elements;
 import com.jme3.app.state.AppStateManager;
 import com.jme3.asset.AssetManager;
 import com.jme3.math.ColorRGBA;
-import com.jme3.math.Vector3f;
-import com.jme3.texture.Texture;
 import com.mccurry.events.core.EventBus;
 import com.mccurry.game.Main;
 import com.mccurry.game.menu.main.event.CloseMenuRequestEvent;
@@ -16,70 +14,72 @@ import com.mccurry.game.shared.settings.elements.settingsTab.SoundSettingsTab;
 import com.mccurry.game.shared.settings.event.MainThreadSettingsAppliedEvent;
 import com.mccurry.game.shared.settings.model.UserSettings;
 import com.mccurry.game.shared.ui.MenuType;
+import com.mccurry.pixelui.element.PixelUiCommand;
+import com.mccurry.pixelui.element.button.PixelButton;
+import com.mccurry.pixelui.element.container.Axis;
+import com.mccurry.pixelui.element.container.BoxLayout;
+import com.mccurry.pixelui.element.container.FillMode;
+import com.mccurry.pixelui.element.container.PixelContainer;
+import com.mccurry.pixelui.element.label.PixelLabel;
+import com.mccurry.pixelui.model.HTextAlignment;
 import com.mccurry.pixelui.model.PixelFont;
-import com.simsilica.lemur.*;
-import com.simsilica.lemur.component.BoxLayout;
-import com.simsilica.lemur.component.QuadBackgroundComponent;
+import com.mccurry.pixelui.model.PixelTexture;
+import com.mccurry.pixelui.model.VTextAlignment;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static com.mccurry.game.shared.settings.elements.SettingsPanelLocaleKeys.*;
-import static com.mccurry.game.shared.ui.util.ContainerUtil.noBackgroundContainer;
 import static com.mccurry.game.shared.ui.util.TextureUtil.toGrayscale;
 
-public class UserSettingsPanel extends Container implements UserSettingsPopulated {
+public class UserSettingsPanel extends PixelContainer implements UserSettingsPopulated {
 
     private SettingsTab currentSelectedOptionsTab;
 
-    private final Label settingsLabel;
+    private final PixelLabel settingsLabel;
 
-    private final Container headerContainer;
-    private final Container settingsButtonsContainer;
+    private final PixelContainer headerContainer;
+    private final PixelContainer settingsButtonsContainer;
 
-    private final List<Button> optionTabButtons;
+    private final List<PixelButton> optionTabButtons;
 
     private UserSettings temporaryUserSettings; // options that will be commited when "apply" is clicked
     private final GraphicsSettingsTab graphicsSettingsTab;
     private final ControlsSettingsTab controlsSettingsTab;
     private final SoundSettingsTab soundSettingsTab;
 
-    private final Button cancelBtn;
-    private final Button applyBtn;
-    private final Container spaceBetweenActionButtons = noBackgroundContainer();
+    private final PixelButton cancelBtn;
+    private final PixelButton applyBtn;
+    private final PixelContainer spaceBetweenActionButtons = new PixelContainer();
 
     public UserSettingsPanel(
             EventBus orchestrationBus,
             AppStateManager appStateManager,
             AssetManager assetManager
     ) {
-        this.setLayout(new BoxLayout(Axis.Y,FillMode.None));
-        var buttonTexture = assetManager.loadTexture("Interface/GUI/Settings/SettingsPanel.png");
+        this.setLayout(new BoxLayout(FillMode.NONE, Axis.Y));
+        var panelTexture = PixelTexture.of(assetManager, "Interface/GUI/Settings/SettingsPanel.png");
+        this.setTexture(panelTexture);
 
-        buttonTexture.setMagFilter(Texture.MagFilter.Nearest);
-        buttonTexture.setMinFilter(Texture.MinFilter.NearestNoMipMaps);
-        var backgroundComponent = new QuadBackgroundComponent();
-        backgroundComponent.setTexture(buttonTexture);
-        this.setBackground(backgroundComponent);
-
-        var headerFont = PixelFont.of(assetManager, "Interface/Fonts/pixel20.fnt").getBitmapFont();
+        var headerFont = PixelFont.of(assetManager, "Interface/Fonts/pixel20.fnt");
         var textColor = ColorRGBA.White.clone();
 
-        headerContainer = noBackgroundContainer();
+        headerContainer = new PixelContainer();
 
-        settingsLabel = new Label(LocalizedString.get(SETTINGS_LABEL));
-        settingsLabel.setTextHAlignment(HAlignment.Center);
-        settingsLabel.setTextVAlignment(VAlignment.Center);
+        settingsLabel = new PixelLabel(LocalizedString.get(SETTINGS_LABEL));
+        settingsLabel.setTextHAlignment(HTextAlignment.CENTER);
+        settingsLabel.setTextVAlignment(VTextAlignment.CENTER);
 
         headerContainer.addChild(settingsLabel);
 
         settingsLabel.setFont(headerFont);
-        settingsLabel.setFontSize(settingsLabel.getFontSize()*0.7f); // todo: remove float scaling
+        settingsLabel.setFontSize(settingsLabel.getFontSize() * 0.7f); // todo: remove float scaling
 
-        settingsLabel.setColor(textColor);
+        settingsLabel.setTextColor(textColor);
 
 
-        var settingTabContainer = noBackgroundContainer();
+        var settingTabContainer = new PixelContainer();
+        settingTabContainer.setSize(360, 135 - 18);
 
         graphicsSettingsTab = new GraphicsSettingsTab(
                 assetManager
@@ -89,64 +89,63 @@ public class UserSettingsPanel extends Container implements UserSettingsPopulate
         );
 
         controlsSettingsTab = new ControlsSettingsTab(
-                ((Main)appStateManager.getApplication()).getGuiNode(),
+                ((Main) appStateManager.getApplication()).getGuiNode(),
                 appStateManager.getApplication().getInputManager(),
                 assetManager
         );
 
-        settingsButtonsContainer = noBackgroundContainer();
+        settingsButtonsContainer = new PixelContainer();
 
-        settingsButtonsContainer.setLayout(new BoxLayout(Axis.X, FillMode.None));
+        settingsButtonsContainer.setLayout(new BoxLayout(FillMode.NONE, Axis.X));
 
 
-        var graphicsBtn = settingsTabButton(SETTINGS_GRAPHICS,assetManager,true,textColor);
-        graphicsBtn.addClickCommands(new Command<Button>() {
-                                         @Override
-                                         public void execute(Button source) {
-                                             if (currentSelectedOptionsTab != null && currentSelectedOptionsTab != graphicsSettingsTab) {
-                                                 currentSelectedOptionsTab.removeFromParent();
-                                             }
-                                             currentSelectedOptionsTab = graphicsSettingsTab;
-                                             settingTabContainer.addChild(currentSelectedOptionsTab);
-                                             source.setColor(ColorRGBA.Red);
-                                             optionTabButtons.stream().filter(btn -> btn != source).forEach(btn -> btn.setColor(ColorRGBA.White));
-                                         }
-                                     }
+        var graphicsBtn = settingsTabButton(SETTINGS_GRAPHICS, assetManager, true, textColor);
+        graphicsBtn.addOnClick(new PixelUiCommand<PixelButton>() {
+                                   @Override
+                                   public void execute(PixelButton source) {
+                                       if (currentSelectedOptionsTab != null && currentSelectedOptionsTab != graphicsSettingsTab) {
+                                           currentSelectedOptionsTab.removeFromParent();
+                                       }
+                                       currentSelectedOptionsTab = graphicsSettingsTab;
+                                       settingTabContainer.addChild(currentSelectedOptionsTab);
+                                       source.setTextColor(ColorRGBA.Red);
+                                       optionTabButtons.stream().filter(btn -> btn != source).forEach(btn -> btn.setTextColor(ColorRGBA.White));
+                                   }
+
+                               }
         );
 
-        var soundBtn = settingsTabButton(SETTINGS_SOUND,assetManager,true,textColor);
-        soundBtn.addClickCommands(new Command<Button>() {
-                                      @Override
-                                      public void execute(Button source) {
-                                          if (currentSelectedOptionsTab != null && currentSelectedOptionsTab != soundSettingsTab) {
-                                              currentSelectedOptionsTab.removeFromParent();
-                                          }
-                                          currentSelectedOptionsTab = soundSettingsTab;
-                                          settingTabContainer.addChild(currentSelectedOptionsTab);
-                                          source.setColor(ColorRGBA.Red);
-                                          optionTabButtons.stream().filter(btn -> btn != source).forEach(btn -> btn.setColor(ColorRGBA.White));
-                                      }
-                                  }
-        );
+        var soundBtn = settingsTabButton(SETTINGS_SOUND, assetManager, true, textColor);
+        soundBtn.addOnClick(new PixelUiCommand<PixelButton>() {
+            @Override
+            public void execute(PixelButton source) {
+                if (currentSelectedOptionsTab != null && currentSelectedOptionsTab != soundSettingsTab) {
+                    currentSelectedOptionsTab.removeFromParent();
+                }
+                currentSelectedOptionsTab = soundSettingsTab;
+                settingTabContainer.addChild(currentSelectedOptionsTab);
+                source.setTextColor(ColorRGBA.Red);
+                optionTabButtons.stream().filter(btn -> btn != source).forEach(btn -> btn.setTextColor(ColorRGBA.White));
+            }
+        });
 
-        var gameplayBtn = settingsTabButton(SETTINGS_GAMEPLAY,assetManager,false,textColor);
+        var gameplayBtn = settingsTabButton(SETTINGS_GAMEPLAY, assetManager, false, textColor);
 
-        var controlsBtn = settingsTabButton(SETTINGS_CONTROLS,assetManager,true,textColor);
-        controlsBtn.addClickCommands(new Command<Button>() {
-                                         @Override
-                                         public void execute(Button source) {
-                                             if (currentSelectedOptionsTab != null && currentSelectedOptionsTab != controlsSettingsTab) {
-                                                 currentSelectedOptionsTab.removeFromParent();
-                                             }
-                                             currentSelectedOptionsTab = controlsSettingsTab;
-                                             settingTabContainer.addChild(currentSelectedOptionsTab);
-                                             source.setColor(ColorRGBA.Red);
-                                             optionTabButtons.stream().filter(btn -> btn != source).forEach(btn -> btn.setColor(ColorRGBA.White));
-                                         }
-                                     }
-        );
+        var controlsBtn = settingsTabButton(SETTINGS_CONTROLS, assetManager, true, textColor);
+        controlsBtn.addOnClick(new PixelUiCommand<PixelButton>() {
+            @Override
+            public void execute(PixelButton source) {
+                if (currentSelectedOptionsTab != null && currentSelectedOptionsTab != controlsSettingsTab) {
+                    currentSelectedOptionsTab.removeFromParent();
+                }
+                currentSelectedOptionsTab = controlsSettingsTab;
+                settingTabContainer.addChild(currentSelectedOptionsTab);
+                source.setTextColor(ColorRGBA.Red);
+                optionTabButtons.stream().filter(btn -> btn != source).forEach(btn -> btn.setTextColor(ColorRGBA.White));
+            }
+        });
 
-        optionTabButtons = new ArrayList<Button>();
+        optionTabButtons = new ArrayList<>();
         optionTabButtons.add(graphicsBtn);
         optionTabButtons.add(soundBtn);
         optionTabButtons.add(gameplayBtn);
@@ -159,11 +158,11 @@ public class UserSettingsPanel extends Container implements UserSettingsPopulate
 
         this.addChild(settingTabContainer);
 
-        var actionButtonsContainer = noBackgroundContainer();
-        actionButtonsContainer.setLayout(new BoxLayout(Axis.X, FillMode.Even));
+        var actionButtonsContainer = new PixelContainer();
+        actionButtonsContainer.setLayout(new BoxLayout(FillMode.EVEN, Axis.X));
 
-        cancelBtn = settingsTabButton(SETTINGS_CANCEL,assetManager,true,textColor);
-        cancelBtn.addClickCommands(source -> {
+        cancelBtn = settingsTabButton(SETTINGS_CANCEL, assetManager, true, textColor);
+        cancelBtn.addOnClick(source -> {
 //            close menu event
             orchestrationBus.publish(
                     CloseMenuRequestEvent.builder().menuType(MenuType.SETTINGS).build(),
@@ -171,15 +170,21 @@ public class UserSettingsPanel extends Container implements UserSettingsPopulate
             );
         });
 
-        applyBtn = settingsTabButton(SETTINGS_APPLY,assetManager,true,textColor);
-        applyBtn.addClickCommands(source -> {
+        applyBtn = settingsTabButton(SETTINGS_APPLY, assetManager, true, textColor);
+        applyBtn.addOnClick(source -> {
             commitNewSettings(orchestrationBus);
             populateWithSettings(temporaryUserSettings.deepClone());
         });
 
+        spaceBetweenActionButtons.setSize(
+                360 - 2 * 90, 18
+        );
+
         actionButtonsContainer.addChild(cancelBtn);
         actionButtonsContainer.addChild(spaceBetweenActionButtons);
         actionButtonsContainer.addChild(applyBtn);
+
+        actionButtonsContainer.setSize(spaceBetweenActionButtons.getWidth() + cancelBtn.getWidth() + applyBtn.getWidth(), 18);
 
         this.addChild(actionButtonsContainer);
 
@@ -188,69 +193,37 @@ public class UserSettingsPanel extends Container implements UserSettingsPopulate
 
 
     private void layout() {
-        var size = new Vector3f(360, 180, 1);
-        this.setPreferredSize(size);
-
-        headerContainer.setPreferredSize(
-                new Vector3f(360, 27, 1)
-        );
-
-
-        settingsButtonsContainer.setPreferredSize(
-                new Vector3f(360, 18, 1)
-        );
-
-        optionTabButtons.forEach(b -> {
-            b.setPreferredSize(
-                    new Vector3f(90,18,1)
-            );
-        });
-
-        spaceBetweenActionButtons.setPreferredSize(
-                new Vector3f(360-2*90,18,1)
-        );
-
-        cancelBtn.setPreferredSize(
-                new Vector3f(90,18,1)
-        );
-
-        applyBtn.setPreferredSize(
-                new Vector3f(90,18,1)
-        );
+        headerContainer.setSize(360, 27);
+        settingsButtonsContainer.setSize(360, 18);
     }
 
 
-    private Button settingsTabButton(String localeKey, AssetManager assetManager, boolean enabled, ColorRGBA textColor) {
+    private PixelButton settingsTabButton(String localeKey, AssetManager assetManager, boolean enabled, ColorRGBA textColor) {
 
-        var button = new Button(LocalizedString.get(localeKey));
-        button.setInsets(new Insets3f(0,0,0,0));
-        var buttonTexture = assetManager.loadTexture("Interface/GUI/Settings/SettingsTabButton.png");
+        var button = new PixelButton(LocalizedString.get(localeKey));
+
+        var pixelTexture = PixelTexture.of(assetManager, "Interface/GUI/Settings/SettingsTabButton.png");
 
         if (!enabled) {
-            button.setColor(ColorRGBA.DarkGray);
+            button.setTextColor(ColorRGBA.DarkGray);
             button.setEnabled(false);
-            buttonTexture = toGrayscale(buttonTexture);
+            pixelTexture = PixelTexture.of(toGrayscale(pixelTexture.getTexture()));
         }
 
-        buttonTexture.setMagFilter(Texture.MagFilter.Nearest);
-        buttonTexture.setMinFilter(Texture.MinFilter.NearestNoMipMaps);
-        var backgroundComponent = new QuadBackgroundComponent();
-        backgroundComponent.setTexture(buttonTexture);
-
-        button.setBackground(backgroundComponent);
+        button.setTexture(pixelTexture);
 
 
-        var buttonFont = PixelFont.of(assetManager, "Interface/Fonts/settings/settings7px.fnt").getBitmapFont();
+        var buttonFont = PixelFont.of(assetManager, "Interface/Fonts/settings/settings7px.fnt");
         button.setLocalTranslation(0, 0, 1);
 
-        button.setTextHAlignment(HAlignment.Center);
-        button.setTextVAlignment(VAlignment.Center);
+        button.setTextHAlignment(HTextAlignment.CENTER);
+        button.setTextVAlignment(VTextAlignment.CENTER);
 
         button.setFont(buttonFont);
 
         button.setFocusColor(ColorRGBA.Red.clone());
-        button.setHighlightColor(ColorRGBA.Red.clone());
-        button.setColor(textColor);
+        button.setHoverColor(ColorRGBA.Red.clone());
+        button.setTextColor(textColor);
         settingsButtonsContainer.addChild(button);
 
         return button;
@@ -265,7 +238,7 @@ public class UserSettingsPanel extends Container implements UserSettingsPopulate
         soundSettingsTab.populateWithSettings(this.temporaryUserSettings);
     }
 
-    private void commitNewSettings(EventBus orchestrationBus){
+    private void commitNewSettings(EventBus orchestrationBus) {
         orchestrationBus.publish(
                 MainThreadSettingsAppliedEvent.builder().newSettings(temporaryUserSettings).build(),
                 null

@@ -24,10 +24,9 @@ public class UserSettingsMenuState extends MenuState {
     public void layout() {
         var baseResolution = ResolutionSettings.R_640x360;
 
-        var settingsPanelSize = userSettingsPanel.getPreferredSize();
         userSettingsPanel.setLocalTranslation(new Vector3f(
-                (baseResolution.getWidth()-settingsPanelSize.getX())/2,
-                (baseResolution.getHeight()+settingsPanelSize.getY())/2,
+                (baseResolution.getWidth()-userSettingsPanel.getWidth())/2,
+                (baseResolution.getHeight()+userSettingsPanel.getHeight())/2,
                 2
         ));
     }
