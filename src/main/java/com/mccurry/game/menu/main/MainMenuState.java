@@ -3,12 +3,8 @@ package com.mccurry.game.menu.main;
 import com.jme3.app.SimpleApplication;
 import com.jme3.asset.AssetManager;
 import com.jme3.math.ColorRGBA;
-import com.jme3.math.Vector3f;
 import com.jme3.scene.Node;
-import com.jme3.scene.Spatial;
-import com.jme3.texture.Texture;
 import com.mccurry.events.core.EventBus;
-import com.mccurry.game.menu.main.event.CloseMenuRequestEvent;
 import com.mccurry.game.menu.main.event.MainMenuOpened;
 import com.mccurry.game.menu.main.event.OpenMenuRequestEvent;
 import com.mccurry.game.orchestrator.GameStateOrchestrator;
@@ -18,12 +14,14 @@ import com.mccurry.game.shared.ui.MenuState;
 import com.mccurry.game.shared.ui.MenuType;
 import com.mccurry.game.sound.event.PlayGlobalSoundRequestEvent;
 import com.mccurry.game.sound.model.global.GlobalSoundEntry;
+import com.mccurry.pixelui.element.HTextAlignment;
+import com.mccurry.pixelui.element.PixelButton;
+import com.mccurry.pixelui.element.PixelFont;
+import com.mccurry.pixelui.element.PixelTexture;
 import com.mccurry.pixelui.element.PixelUiCommand;
-import com.mccurry.pixelui.element.button.PixelButton;
-import com.mccurry.pixelui.model.HTextAlignment;
-import com.mccurry.pixelui.model.PixelFont;
-import com.mccurry.pixelui.model.PixelTexture;
-import com.mccurry.pixelui.model.VTextAlignment;
+
+import com.mccurry.pixelui.element.VTextAlignment;
+import com.mccurry.pixelui.element.Vector3i;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
@@ -75,7 +73,7 @@ public class MainMenuState extends MenuState {
         buttons.add(bestiaryButton);
         buttons.add(quitButton);
 
-        buttons.forEach(stateGuiNode::attachChild);
+        buttons.forEach(b -> b.attachToNode(stateGuiNode));
 
         getStateManager().getState(GameStateOrchestrator.class).getGameOrchestrationBus().publish(
                 new MainMenuOpened(),
@@ -93,10 +91,6 @@ public class MainMenuState extends MenuState {
         for (var button : buttons) {
             var buttonSizeY = button.getHeight();
             var buttonSizeX = button.getWidth();
-            Spatial node = button;
-            while (node != null) {
-                node = node.getParent();
-            }
 
             var screenHeight = baseResolution.getHeight();
             var topButtonMargin = (int) screenHeight * 0.19f;
@@ -104,11 +98,11 @@ public class MainMenuState extends MenuState {
 
             var buttonX = ((int) (baseResolution.getWidth() * 0.98f)) - buttonSizeX;
 
-            button.setLocalTranslation(new Vector3f(
+            button.setLocalTranslation(new Vector3i(
                     buttonX,
-                    screenHeight - topButtonMargin -
+                    (int) (screenHeight - topButtonMargin -
                             ((buttonIndexPlusOne - 1) * distanceBetweenButtons) -
-                            ((buttonIndexPlusOne - 1) * buttonSizeY),
+                            ((buttonIndexPlusOne - 1) * buttonSizeY)),
                     1
             ));
 

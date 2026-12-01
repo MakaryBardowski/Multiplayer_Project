@@ -5,11 +5,9 @@ import com.jme3.app.SimpleApplication;
 import com.jme3.material.Material;
 import com.jme3.material.RenderState;
 import com.jme3.math.ColorRGBA;
-import com.jme3.math.Vector3f;
 import com.jme3.renderer.queue.RenderQueue;
 import com.jme3.scene.Geometry;
 import com.jme3.scene.Node;
-import com.jme3.scene.Spatial;
 import com.jme3.scene.shape.Quad;
 import com.mccurry.events.core.EventBus;
 import com.mccurry.game.gameplay.event.CloseGameEvent;
@@ -25,12 +23,14 @@ import com.mccurry.game.shared.ui.transition.events.StartScreenFadeInEvent;
 import com.mccurry.game.shared.ui.transition.events.StartScreenFadeOutEvent;
 import com.mccurry.game.sound.event.PlayGlobalSoundRequestEvent;
 import com.mccurry.game.sound.model.global.GlobalSoundEntry;
+import com.mccurry.pixelui.element.HTextAlignment;
+import com.mccurry.pixelui.element.PixelButton;
+import com.mccurry.pixelui.element.PixelFont;
+import com.mccurry.pixelui.element.PixelTexture;
 import com.mccurry.pixelui.element.PixelUiCommand;
-import com.mccurry.pixelui.element.button.PixelButton;
-import com.mccurry.pixelui.model.HTextAlignment;
-import com.mccurry.pixelui.model.PixelFont;
-import com.mccurry.pixelui.model.PixelTexture;
-import com.mccurry.pixelui.model.VTextAlignment;
+
+import com.mccurry.pixelui.element.VTextAlignment;
+import com.mccurry.pixelui.element.Vector3i;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
@@ -79,7 +79,7 @@ public class PauseMenuState extends MenuState {
         blackBackgroundGeom = blackBackgroundGeom(ResolutionSettings.R_640x360);
         layout();
 
-        buttons.forEach(stateGuiNode::attachChild);
+        buttons.forEach(b -> b.attachToNode(stateGuiNode));
     }
 
     private void layout() {
@@ -92,20 +92,16 @@ public class PauseMenuState extends MenuState {
         for (var button : buttons) {
             var buttonSizeY = button.getHeight();
             var buttonSizeX = button.getWidth();
-            Spatial node = button;
-            while (node != null) {
-                node = node.getParent();
-            }
 
             var distanceBetweenButtons = (int) buttonSizeY * 0.3f;
 
             var buttonX = ((int) (baseResolution.getWidth() * 0.5f)) - ((int)buttonSizeX/2);
 
-            button.setLocalTranslation(new Vector3f(
+            button.setLocalTranslation(new Vector3i(
                     buttonX,
-                    screenHeight - topButtonMargin -
+                    (int) (screenHeight - topButtonMargin -
                             ((buttonIndexPlusOne - 1) * distanceBetweenButtons) -
-                            ((buttonIndexPlusOne - 1) * buttonSizeY),
+                            ((buttonIndexPlusOne - 1) * buttonSizeY)),
                     2
             ));
 

@@ -1,13 +1,11 @@
 package com.mccurry.game.shared.settings.elements.settingsTab;
 
 import com.jme3.asset.AssetManager;
-import com.jme3.math.Vector3f;
 import com.mccurry.game.locale.LocalizedString;
 import com.mccurry.game.shared.settings.elements.option.OptionDropdownSelector;
 import com.mccurry.game.shared.settings.model.ResolutionSettings;
 import com.mccurry.game.shared.settings.model.UserSettings;
-import com.mccurry.game.shared.ui.util.ContainerUtil;
-import com.simsilica.lemur.*;
+import com.mccurry.pixelui.element.PixelContainer;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,7 +18,7 @@ public class GraphicsSettingsTab extends SettingsTab {
     private UserSettings temporaryUserSettings;
 
     private final OptionDropdownSelector<ResolutionSettings> resolutionOption;
-    private Container paddingContainer;
+    private PixelContainer paddingContainer;
 
     public GraphicsSettingsTab(
             AssetManager assetManager
@@ -43,7 +41,7 @@ public class GraphicsSettingsTab extends SettingsTab {
 
         this.addChild(resolutionOption);
 
-        paddingContainer = ContainerUtil.noBackgroundContainer();
+        paddingContainer = new PixelContainer();
 
         this.addChild(paddingContainer);
 
@@ -51,18 +49,13 @@ public class GraphicsSettingsTab extends SettingsTab {
     }
 
     private void layout() {
-        var size = new Vector3f(360, 135-18, 1);
-        this.setPreferredSize(size);
+        this.setSize(360, 135-18);
 
         var insets = getTabInsets();
         this.setInsets(insets);
 
-        paddingContainer.setPreferredSize(
-                this.getPreferredSize().clone().subtractLocal(
-                        0,
-                        resolutionOption.getPreferredSize().getY() + insets.getMinInsets().getY() + insets.getMaxInsets().getY(),
-                        0
-                )
+        paddingContainer.setSize(
+                this.getWidth(), this.getHeight() - (resolutionOption.getHeight() +insets.getTop() + insets.getBottom())
         );
     }
 

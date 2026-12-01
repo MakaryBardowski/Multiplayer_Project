@@ -40,12 +40,12 @@ import com.mccurry.game.network.message.OnLeaveLobby;
 import com.mccurry.game.orchestrator.GameStateOrchestrator;
 import com.mccurry.game.shared.settings.model.ResolutionSettings;
 import com.mccurry.game.shared.ui.MenuState;
-import com.mccurry.game.shared.ui.util.TextureUtil;
 import com.mccurry.game.sound.event.PlayGlobalSoundRequestEvent;
 import com.mccurry.game.sound.model.global.GlobalSoundEntry;
 import com.mccurry.game.threading.ThreadingTools;
-import com.mccurry.pixelui.model.PixelFont;
-import com.mccurry.pixelui.model.PixelTexture;
+
+import com.mccurry.pixelui.element.PixelFont;
+import com.mccurry.pixelui.element.PixelTexture;
 import com.simsilica.lemur.*;
 import com.simsilica.lemur.component.BoxLayout;
 import com.simsilica.lemur.component.QuadBackgroundComponent;

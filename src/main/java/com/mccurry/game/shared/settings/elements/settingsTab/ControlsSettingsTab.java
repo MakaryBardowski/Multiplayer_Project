@@ -2,13 +2,11 @@ package com.mccurry.game.shared.settings.elements.settingsTab;
 
 import com.jme3.asset.AssetManager;
 import com.jme3.input.InputManager;
-import com.jme3.math.Vector3f;
 import com.jme3.scene.Node;
 import com.mccurry.game.locale.LocalizedString;
 import com.mccurry.game.shared.settings.elements.option.keybind.OptionKeybindSelector;
 import com.mccurry.game.shared.settings.model.UserSettings;
-import com.mccurry.game.shared.ui.util.ContainerUtil;
-import com.simsilica.lemur.Container;
+import com.mccurry.pixelui.element.PixelContainer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +16,7 @@ import static com.mccurry.game.shared.settings.elements.settingsTab.SettingsTabL
 
 public class ControlsSettingsTab extends SettingsTab{
     private final List<OptionKeybindSelector> keybindOptionSelectors = new ArrayList<>();
-    private final Container paddingContainer;
+    private final PixelContainer paddingContainer;
 
     public ControlsSettingsTab(
             Node guiNode,
@@ -49,28 +47,23 @@ public class ControlsSettingsTab extends SettingsTab{
 
         keybindOptionSelectors.forEach(this::addChild);
 
-        paddingContainer = ContainerUtil.noBackgroundContainer();
+        paddingContainer = new PixelContainer();
         this.addChild(paddingContainer);
         layout();
     }
 
     private void layout() {
-        var size = new Vector3f(360, 135-18, 1);
-        this.setPreferredSize(size);
+        this.setSize(360, 135-18);
 
         var insets = getTabInsets();
         this.setInsets(insets);
 
         var paddingVerticalOffset = keybindOptionSelectors.stream()
-                .map(optionSelector -> optionSelector.getPreferredSize().getY())
-                .reduce(0f, Float::sum);
+                .map(optionSelector -> optionSelector.getHeight())
+                .reduce(0, Integer::sum);
 
-        paddingContainer.setPreferredSize(
-                this.getPreferredSize().clone().subtractLocal(
-                        0,
-                        paddingVerticalOffset +insets.getMinInsets().getY() + insets.getMaxInsets().getY(),
-                        0
-                )
+        paddingContainer.setSize(
+                this.getWidth(), this.getHeight() - (paddingVerticalOffset +insets.getTop() + insets.getBottom())
         );
     }
 

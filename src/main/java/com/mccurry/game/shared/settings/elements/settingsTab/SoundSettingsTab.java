@@ -2,12 +2,10 @@ package com.mccurry.game.shared.settings.elements.settingsTab;
 
 
 import com.jme3.asset.AssetManager;
-import com.jme3.math.Vector3f;
 import com.mccurry.game.locale.LocalizedString;
 import com.mccurry.game.shared.settings.elements.option.slider.SliderOptionSelector;
 import com.mccurry.game.shared.settings.model.UserSettings;
-import com.mccurry.game.shared.ui.util.ContainerUtil;
-import com.simsilica.lemur.Container;
+import com.mccurry.pixelui.element.PixelContainer;
 
 import static com.mccurry.game.shared.settings.elements.settingsTab.SettingsTabLocaleKeys.*;
 
@@ -20,12 +18,15 @@ public class SoundSettingsTab extends SettingsTab {
     private final SliderOptionSelector sfxVolumeOption;
     private final SliderOptionSelector gunshotVolumeOption;
 
-    private final Container paddingContainer;
+    private final PixelContainer paddingContainer;
 
     public SoundSettingsTab(
             AssetManager assetManager
     ) {
         super(assetManager);
+        var insets = getTabInsets();
+        this.setInsets(insets);
+        this.setSize(360, 135 - 18);
 
         masterVolumeOption = new SliderOptionSelector(LocalizedString.get(SOUND_MASTER),
                 (s) -> {
@@ -51,26 +52,12 @@ public class SoundSettingsTab extends SettingsTab {
         this.addChild(sfxVolumeOption);
         this.addChild(gunshotVolumeOption);
 
-        paddingContainer = ContainerUtil.noBackgroundContainer();
+        paddingContainer = new PixelContainer();
 
         this.addChild(paddingContainer);
 
-        layout();
-    }
-
-    private void layout() {
-        var size = new Vector3f(360, 135 - 18, 1);
-        this.setPreferredSize(size);
-
-        var insets = getTabInsets();
-        this.setInsets(insets);
-
-        paddingContainer.setPreferredSize(
-                this.getPreferredSize().clone().subtractLocal(
-                        0,
-                        4 * masterVolumeOption.getPreferredSize().getY() + insets.getMinInsets().getY() + insets.getMaxInsets().getY(),
-                        0
-                )
+        paddingContainer.setSize(
+                this.getWidth(), this.getHeight() - (4*masterVolumeOption.getHeight() +insets.getTop() + insets.getBottom())
         );
     }
 

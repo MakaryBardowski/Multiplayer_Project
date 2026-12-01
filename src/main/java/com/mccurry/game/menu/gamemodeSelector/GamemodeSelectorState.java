@@ -3,7 +3,6 @@ package com.mccurry.game.menu.gamemodeSelector;
 import com.jme3.app.SimpleApplication;
 import com.jme3.asset.AssetManager;
 import com.jme3.math.ColorRGBA;
-import com.jme3.math.Vector3f;
 import com.jme3.scene.Node;
 import com.mccurry.events.core.EventBus;
 import com.mccurry.game.locale.LocalizedString;
@@ -14,12 +13,13 @@ import com.mccurry.game.shared.ui.MenuState;
 import com.mccurry.game.shared.ui.MenuType;
 import com.mccurry.game.sound.event.PlayGlobalSoundRequestEvent;
 import com.mccurry.game.sound.model.global.GlobalSoundEntry;
+import com.mccurry.pixelui.element.HTextAlignment;
+import com.mccurry.pixelui.element.PixelButton;
+import com.mccurry.pixelui.element.PixelFont;
+import com.mccurry.pixelui.element.PixelTexture;
 import com.mccurry.pixelui.element.PixelUiCommand;
-import com.mccurry.pixelui.element.button.PixelButton;
-import com.mccurry.pixelui.model.HTextAlignment;
-import com.mccurry.pixelui.model.PixelFont;
-import com.mccurry.pixelui.model.PixelTexture;
-import com.mccurry.pixelui.model.VTextAlignment;
+import com.mccurry.pixelui.element.VTextAlignment;
+import com.mccurry.pixelui.element.Vector3i;
 import org.jetbrains.annotations.Nullable;
 
 import static com.mccurry.game.menu.gamemodeSelector.LocaleConstants.*;
@@ -44,7 +44,7 @@ public class GamemodeSelectorState extends MenuState {
         var buttonX = ((int)(baseResolution.getWidth() * 0.98f)) - singlePlayer.getWidth();
 
 
-        singlePlayer.setLocalTranslation(new Vector3f(buttonX, 240,1));
+        singlePlayer.setLocalTranslation(new Vector3i(buttonX, 240,1));
 
         singlePlayer.addOnClick(
                 button -> {
@@ -57,7 +57,7 @@ public class GamemodeSelectorState extends MenuState {
                 }
         );
 
-        joinMultiplayer.setLocalTranslation(new Vector3f(buttonX, 190,1));
+        joinMultiplayer.setLocalTranslation(new Vector3i(buttonX, 190,1));
         joinMultiplayer.addOnClick(button -> {
             orchestrationBus.publish(
                     OpenMenuRequestEvent.builder()
@@ -67,7 +67,7 @@ public class GamemodeSelectorState extends MenuState {
             );
         });
 
-        hostMultiplayer.setLocalTranslation(new Vector3f(buttonX, 140,1));
+        hostMultiplayer.setLocalTranslation(new Vector3i(buttonX, 140,1));
         hostMultiplayer.addOnClick(button -> {
             orchestrationBus.publish(
                     OpenMenuRequestEvent.builder()
@@ -78,11 +78,9 @@ public class GamemodeSelectorState extends MenuState {
         });
 
 
-        stateGuiNode.attachChild(singlePlayer);
-        stateGuiNode.attachChild(hostMultiplayer);
-        stateGuiNode.attachChild(joinMultiplayer);
-
-
+        singlePlayer.attachToNode(stateGuiNode);
+        hostMultiplayer.attachToNode(stateGuiNode);
+        joinMultiplayer.attachToNode(stateGuiNode);
     }
 
 
