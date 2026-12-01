@@ -21,7 +21,6 @@ import com.jme3.scene.Node;
 import com.jme3.scene.Spatial;
 import com.jme3.scene.control.AbstractControl;
 import com.jme3.scene.shape.Quad;
-import com.jme3.texture.Texture;
 import com.mccurry.events.core.EventBus;
 import com.mccurry.game.constants.CameraConstants;
 import com.mccurry.game.network.NetworkConstants;
@@ -44,12 +43,17 @@ import com.mccurry.game.sound.event.PlayGlobalSoundRequestEvent;
 import com.mccurry.game.sound.model.global.GlobalSoundEntry;
 import com.mccurry.game.threading.ThreadingTools;
 
+import com.mccurry.pixelui.element.BoxLayout;
+import com.mccurry.pixelui.element.HTextAlignment;
+import com.mccurry.pixelui.element.PixelButton;
+import com.mccurry.pixelui.element.PixelContainer;
 import com.mccurry.pixelui.element.PixelFont;
+import com.mccurry.pixelui.element.PixelLabel;
 import com.mccurry.pixelui.element.PixelTexture;
-import com.simsilica.lemur.*;
-import com.simsilica.lemur.component.BoxLayout;
-import com.simsilica.lemur.component.QuadBackgroundComponent;
-import com.simsilica.lemur.component.SpringGridLayout;
+import com.mccurry.pixelui.element.PixelUiCommand;
+import com.mccurry.pixelui.element.SpringGridLayout;
+import com.mccurry.pixelui.element.VTextAlignment;
+import com.mccurry.pixelui.element.Vector3i;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -71,11 +75,11 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
 
 
     private AssetManager assetManager;
-    private Map<SelectablePlayerClass, Button> buttonsByClass = new LinkedHashMap<>(); // linkedhashmap because class messages use index as key
-    private Label classNameLabel;
-    private Label classDescriptionLabel;
+    private Map<SelectablePlayerClass, PixelButton> buttonsByClass = new LinkedHashMap<>(); // linkedhashmap because class messages use index as key
+    private PixelLabel classNameLabel;
+    private PixelLabel classDescriptionLabel;
     private SelectablePlayerClass currentPickedClass;
-    private Button confirmButton;
+    private PixelButton confirmButton;
 
     private final MessageListener<HostedConnection> lobbyMessageListener = new MessageListener<HostedConnection>() {
         @Override
@@ -145,7 +149,7 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
         var classPanel = classPanel(assetManager);
 
         var classPanelX = 10;
-        classPanel.setLocalTranslation(new Vector3f(classPanelX, 330, 1));
+        classPanel.setLocalTranslation(new Vector3i(classPanelX, 330, 1));
 
 
         confirmButton = confirmButton(LOCALE_KEY_START_GAME, button -> {
@@ -164,35 +168,24 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
         }, true);
 
         var baseResolution = ResolutionSettings.R_640x360;
-        var buttonSize = confirmButton.getPreferredSize();
-        var buttonX = ((int) (baseResolution.getWidth() * 0.98f)) - buttonSize.getX();
-        confirmButton.setLocalTranslation(new Vector3f(buttonX, 60, 1));
+        var buttonX = ((int) (baseResolution.getWidth() * 0.98f)) - confirmButton.getWidth();
+        confirmButton.setLocalTranslation(new Vector3i(buttonX, 60, 1));
 
-        stateGuiNode.attachChild(classPanel);
-        stateGuiNode.attachChild(confirmButton);
-
-
+        classPanel.attachToNode(stateGuiNode);
+        confirmButton.attachToNode(stateGuiNode);
     }
 
-    private Container classPanel(AssetManager assetManager) {
-        var container = new Container();
-        container.setInsets(new Insets3f(0, 0, 0, 0));
-        container.setBackground(null);
+    private PixelContainer classPanel(AssetManager assetManager) {
+        var container = new PixelContainer();
+        container.setSize(137, 71+180);
 
+        var classSelectionContainer = new PixelContainer();
+        classSelectionContainer.setTexture(PixelTexture.of(assetManager, "Interface/GUI/Lobby/ClassPanel.png"));
 
-        var classSelectionContainer = new Container();
-        classSelectionContainer.setBackground(
-                new QuadBackgroundComponent(
-                        PixelTexture.of(assetManager, "Interface/GUI/Lobby/ClassPanel.png").getTexture()
-                )
-        );
-        classSelectionContainer.setPreferredSize(new Vector3f(137, 71, 1));
-
-        var classGrid = new Container();
-        classGrid.setBackground(null);
-        classGrid.setLayout(new SpringGridLayout(Axis.X, Axis.Y, FillMode.None, FillMode.None));
-        classGrid.setInsets(new Insets3f(4, 3, 2, 3));
-        classGrid.setPreferredSize(new Vector3f(131, 65, 1));
+        var classGrid = new PixelContainer();
+        classGrid.setLayout(new SpringGridLayout(com.mccurry.pixelui.element.Axis.X, com.mccurry.pixelui.element.Axis.Y, com.mccurry.pixelui.element.FillMode.NONE, com.mccurry.pixelui.element.FillMode.NONE));
+        classGrid.setInsets(new com.mccurry.pixelui.element.Insets3f(4, 2, 3, 3));
+        classGrid.setSize(131, 65);
 
         classSelectionContainer.addChild(classGrid);
 
@@ -200,7 +193,7 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
         int row = 0;
 
 
-        Button initialClassButton = null;
+        PixelButton initialClassButton = null;
 
         for (var clazz : PlayerClassRegistry.getSelectablePlayerClasses()) {
 
@@ -210,15 +203,14 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
                 initialClassButton = classButton;
             }
 
-            Container wrapper = new Container();
-            wrapper.setBackground(null);
+            var wrapper = new PixelContainer();
 
             // 1px gap only between cells
-            float top = (row > 0) ? 1f : 0f;
-            float left = (col > 0) ? 1f : 0f;
+            int top = (row > 0) ? 1 : 0;
+            int left = (col > 0) ? 1 : 0;
 
-            wrapper.setInsets(new Insets3f(top, left, 0, 0));
-            wrapper.setPreferredSize(new Vector3f(classButton.getPreferredSize().x + left, classButton.getPreferredSize().y + top, 1));
+            wrapper.setInsets(new com.mccurry.pixelui.element.Insets3f(top, 0, left, 0));
+            wrapper.setSize(classButton.getWidth() + left, classButton.getHeight() + top);
 
             wrapper.addChild(classButton);
             classGrid.addChild(wrapper, col, row);
@@ -230,38 +222,28 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
             }
         }
 
+        var classDetailsPanel = new PixelContainer();
+        classDetailsPanel.setLayout(new BoxLayout(com.mccurry.pixelui.element.FillMode.NONE, com.mccurry.pixelui.element.Axis.Y));
+        classDetailsPanel.setTexture(PixelTexture.of(assetManager, "Interface/GUI/Lobby/ClassDetailsPanel.png"));
 
-        var classDetailsPanel = new Container(new BoxLayout(Axis.Y, FillMode.None));
-        classDetailsPanel.setInsets(new Insets3f(0, 0, 0, 0));
-        classDetailsPanel.setBackground(
-                new QuadBackgroundComponent(
-                        PixelTexture.of(assetManager, "Interface/GUI/Lobby/ClassDetailsPanel.png").getTexture()
-                )
-        );
+        classNameLabel = new PixelLabel(null);
+        classNameLabel.setTexture(PixelTexture.of(assetManager, "Interface/GUI/Settings/SettingsTabButton.png"));
+        classNameLabel.setInsets(new com.mccurry.pixelui.element.Insets3f(0, 0, 23, 24));
+        classNameLabel.setTextVAlignment(VTextAlignment.CENTER);
+        classNameLabel.setTextHAlignment(HTextAlignment.CENTER);
 
-        classNameLabel = new Label(null);
-        classNameLabel.setBackground(new QuadBackgroundComponent(
-                PixelTexture.of(assetManager, "Interface/GUI/Settings/SettingsTabButton.png").getTexture()
-        ));
-        classNameLabel.setPreferredSize(new Vector3f(90, 18, 1));
-        classNameLabel.setInsets(new Insets3f(0, 23, 0, 24));
-        classNameLabel.setTextVAlignment(VAlignment.Center);
-        classNameLabel.setTextHAlignment(HAlignment.Center);
-
-        var font = PixelFont.of(assetManager, "Interface/Fonts/settings/settings7px.fnt").getBitmapFont();
+        var font = PixelFont.of(assetManager, "Interface/Fonts/settings/settings7px.fnt");
         classNameLabel.setFont(font);
-        classNameLabel.setColor(ColorRGBA.White.clone());
+        classNameLabel.setTextColor(ColorRGBA.White.clone());
 
-        classDescriptionLabel = new Label(null);
-        classDescriptionLabel.setInsets(new Insets3f(3, 3, 3, 3));
-        classDescriptionLabel.setPreferredSize(new Vector3f(131, 180 - 18 - 6, 1));
+        classDescriptionLabel = new PixelLabel(null);
+        classDescriptionLabel.setInsets(new com.mccurry.pixelui.element.Insets3f(3, 3, 3, 3));
+        classDescriptionLabel.setSize(131, 180 - 18 - 6);
         classDescriptionLabel.setFont(font);
-        classDescriptionLabel.setColor(ColorRGBA.White.clone());
+        classDescriptionLabel.setTextColor(ColorRGBA.White.clone());
 
-        classDetailsPanel.setPreferredSize(new Vector3f(137, 180, 1));
         classDetailsPanel.addChild(classNameLabel);
         classDetailsPanel.addChild(classDescriptionLabel);
-
 
         container.addChild(classSelectionContainer);
         container.addChild(classDetailsPanel);
@@ -271,27 +253,24 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
         return container;
     }
 
-    private Button confirmButton(
+
+    private PixelButton confirmButton(
             String localeKey,
-            @Nullable Command<Button> onClick,
+            @Nullable PixelUiCommand<PixelButton> onClick,
             boolean enabled
     ) {
-        var button = new Button(LocalizedString.get(localeKey));
-        button.setPreferredSize(new Vector3f(120, 36, 1));
+        var button = new PixelButton(LocalizedString.get(localeKey));
         button.setUserData(METADATA_LOCALE_KEY, localeKey);
-        button.setTextVAlignment(VAlignment.Center);
-        button.setTextHAlignment(HAlignment.Center);
-        button.setHighlightColor(ColorRGBA.Red.clone());
+        button.setTextVAlignment(VTextAlignment.CENTER);
+        button.setTextHAlignment(HTextAlignment.CENTER);
+        button.setHoverColor(ColorRGBA.Red.clone());
         button.setFocusColor(ColorRGBA.Red.clone());
 
-        var font = assetManager.loadFont("Interface/Fonts/pixelFlat11.fnt");
-        Texture fontTex = font.getPage(0).getTextureParam("ColorMap").getTextureValue();
-        fontTex.setMagFilter(Texture.MagFilter.Nearest);
-        fontTex.setMinFilter(Texture.MinFilter.NearestNoMipMaps);
+        var font = PixelFont.of(assetManager,"Interface/Fonts/pixelFlat11.fnt");
         button.setFont(font);
-        button.setColor(ColorRGBA.White.clone());
+        button.setTextColor(ColorRGBA.White.clone());
 
-        Command<Button> defaultClickCommand;
+        PixelUiCommand<PixelButton> defaultClickCommand;
 
         if (onClick != null) {
             defaultClickCommand = source -> {
@@ -304,46 +283,32 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
             };
         }
 
-        button.addClickCommands(defaultClickCommand);
+        button.addOnClick(defaultClickCommand);
 
 
-        var buttonTexture = assetManager.loadTexture("Interface/GUI/MainMenu/MainMenuButton.png");
+        var pixelTexture = PixelTexture.of(assetManager, "Interface/GUI/MainMenu/MainMenuButton.png");
 
         if (!enabled) {
-            button.setColor(ColorRGBA.DarkGray);
+            button.setTextColor(ColorRGBA.DarkGray);
             button.setEnabled(false);
-            buttonTexture = toGrayscale(buttonTexture);
+            pixelTexture = PixelTexture.of(toGrayscale(pixelTexture.getTexture()));
         }
 
-        buttonTexture.setMagFilter(Texture.MagFilter.Nearest);
-        buttonTexture.setMinFilter(Texture.MinFilter.NearestNoMipMaps);
-        var backgroundComponent = new QuadBackgroundComponent();
-        backgroundComponent.setTexture(buttonTexture);
-        button.setBackground(backgroundComponent);
+        button.setTexture(pixelTexture);
 
 
         return button;
     }
 
 
-    public Button classIconOf(SelectablePlayerClass playerClass, AssetManager assetManager) {
-        var b = new Button("");
+    public PixelButton classIconOf(SelectablePlayerClass playerClass, AssetManager assetManager) {
+        var b = new PixelButton("");
         buttonsByClass.put(playerClass, b);
+        b.setTexture(PixelTexture.of(assetManager, playerClass.getIconPath()));
 
-
-        b.setInsets(new Insets3f(0, 0, 0, 0));
-        b.setBackground(
-                new QuadBackgroundComponent(
-                        PixelTexture.of(assetManager, playerClass.getIconPath()).getTexture()
-                )
-        );
-        b.addClickCommands(
+        b.addOnClick(
                 clickedButton -> {
-                    clickedButton.setBackground(
-                            new QuadBackgroundComponent(
-                                    PixelTexture.of(assetManager, playerClass.getSelecedIconPath()).getTexture()
-                            )
-                    );
+                    clickedButton.setTexture(PixelTexture.of(assetManager, playerClass.getSelecedIconPath()));
 
                     currentPickedClass = playerClass;
 
@@ -355,18 +320,12 @@ public class HostLobbyState extends MenuState implements ConnectionListener {
                         var buttonClass = entry.getKey();
 
                         if (button1 != clickedButton) {
-                            button1.setBackground(
-                                    new QuadBackgroundComponent(
-                                            PixelTexture.of(assetManager, buttonClass.getIconPath()).getTexture()
-                                    )
-                            );
+                            button1.setTexture(PixelTexture.of(assetManager, buttonClass.getIconPath()));
                         }
                     });
 
                 }
         );
-        b.setPreferredSize(new Vector3f(32, 32, 1));
-
 
         return b;
     }
