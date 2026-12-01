@@ -10,14 +10,15 @@ import com.mccurry.game.keyBinding.model.PlayerAction;
 import com.mccurry.game.shared.settings.elements.UserSettingsPopulated;
 import com.mccurry.game.shared.settings.elements.option.OptionSelector;
 import com.mccurry.game.shared.settings.model.UserSettings;
+import com.mccurry.pixelui.element.HTextAlignment;
+import com.mccurry.pixelui.element.PixelButton;
 import com.mccurry.pixelui.element.PixelFont;
 import com.mccurry.pixelui.element.PixelTexture;
-import com.simsilica.lemur.*;
-import com.simsilica.lemur.component.QuadBackgroundComponent;
+import com.mccurry.pixelui.element.VTextAlignment;
 import lombok.Getter;
 
 public class OptionKeybindSelector extends OptionSelector implements UserSettingsPopulated {
-    private final Button bindButton;
+    private final PixelButton bindButton;
 
     private UserSettings temporaryUserSettings;
 
@@ -31,21 +32,20 @@ public class OptionKeybindSelector extends OptionSelector implements UserSetting
             InputManager inputManager,
             AssetManager assetManager) {
         super(optionName, assetManager);
-        var font = PixelFont.of(assetManager, "Interface/Fonts/settings/settings7px.fnt").getBitmapFont();
-        var background = PixelTexture.of(assetManager, "Interface/GUI/Settings/SettingSelectorBackground.png").getTexture();
+        var font = PixelFont.of(assetManager, "Interface/Fonts/settings/settings7px.fnt");
+        var background = PixelTexture.of(assetManager, "Interface/GUI/Settings/SettingSelectorBackground.png");
 //        bindButton = new Button(keyBindingService.getKeyBindForAction(playerAction).getKeyName());
-        bindButton = new Button("");
-        bindButton.setColor(ColorRGBA.White);
-        bindButton.setHighlightColor(ColorRGBA.Red);
+        bindButton = new PixelButton("");
+        bindButton.setTextColor(ColorRGBA.White);
+        bindButton.setHoverColor(ColorRGBA.Red);
         bindButton.setFocusColor(ColorRGBA.Red);
         bindButton.setFont(font);
-        bindButton.setBackground(new QuadBackgroundComponent(background));
-        bindButton.setInsets(new Insets3f(0, 0, 0, 0));
-        bindButton.setTextVAlignment(VAlignment.Center);
-        bindButton.setTextHAlignment(HAlignment.Center);
+        bindButton.setTexture(background);
+        bindButton.setTextVAlignment(VTextAlignment.CENTER);
+        bindButton.setTextHAlignment(HTextAlignment.CENTER);
 
 
-        bindButton.addClickCommands(
+        bindButton.addOnClick(
                 source -> {
                     KeyRebindInputListener.getInstance().registerToManager(this,temporaryUserSettings, inputManager, guiNode);
                     source.setText("Press_a_key...");
@@ -54,17 +54,6 @@ public class OptionKeybindSelector extends OptionSelector implements UserSetting
         managedPlayerAction = playerAction;
 
         selectorContainer.addChild(bindButton);
-        layout();
-    }
-
-    private void layout() {
-        bindButton.setPreferredSize(
-                new Vector3f(
-                        MAX_SELECTOR_SIZE_X,
-                        12,
-                        1
-                )
-        );
     }
 
     public void setDisplayedBind(KeyBind bind) {
