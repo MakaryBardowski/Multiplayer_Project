@@ -29,7 +29,6 @@ import static com.mccurry.game.shared.ui.util.TextureUtil.toGrayscale;
 @RequiredArgsConstructor
 public class MainMenuState extends MenuState {
     private UiElement menuCanvas;
-
     private final EventBus orchestrationBus;
 
     @Override
@@ -40,9 +39,7 @@ public class MainMenuState extends MenuState {
             throw new RuntimeException("Failed to load main menu file.");
         }
         menuCanvas.attachTo(stateGuiNode);
-
         application.getViewPort().setBackgroundColor(ColorRGBA.Black);
-
 
         var newGame = menuCanvas.getChildById("NEW_GAME");
         newGame.addCommand(InteractionType.MOUSE_CLICK, new ExecuteCommand((source) -> {
@@ -54,11 +51,9 @@ public class MainMenuState extends MenuState {
             );
             playClickSound();
         }));
-        UiLocaleUtil.setTextFor(newGame, LOCALE_KEY_NEW_GAME);
 
         var loadGameButton = menuCanvas.getChildById("LOAD_GAME");
         loadGameButton.setTexture(PixelTexture.of(toGrayscale(loadGameButton.getTexture().getTexture())));
-
 
         var settingsButton = menuCanvas.getChildById("SETTINGS");
         settingsButton.addCommand(InteractionType.MOUSE_CLICK, new ExecuteCommand((source) -> {
