@@ -1,0 +1,173 @@
+{
+  "type" : "CANVAS",
+  "name" : "Root",
+  "components" : {
+    "transform" : {
+      "globalX" : 0,
+      "globalY" : 0,
+      "width" : 0,
+      "height" : 0
+    },
+    "texture" : {
+      "textureReference" : {
+        "path" : ""
+      }
+    }
+  },
+  "children" : [ {
+    "type" : "BUTTON",
+    "name" : "NEW_GAME",
+    "components" : {
+      "transform" : {
+        "globalX" : 512,
+        "globalY" : 64,
+        "width" : 120,
+        "height" : 36
+      },
+      "text" : {
+        "text" : "",
+        "fontReference" : {
+          "path" : "Interface/Fonts/pixelFlat11.fnt"
+        },
+        "horizontalAlignment" : "CENTER",
+        "verticalAlignment" : "CENTER",
+        "insets" : {
+          "top" : 0,
+          "right" : 0,
+          "bottom" : 0,
+          "left" : 0
+        },
+        "textWrap" : false
+      },
+      "texture" : {
+        "textureReference" : {
+          "path" : "Interface/GUI/MainMenu/MainMenuButton.png"
+        }
+      }
+    }
+  }, {
+    "type" : "BUTTON",
+    "name" : "LOAD_GAME",
+    "components" : {
+      "transform" : {
+        "globalX" : 512,
+        "globalY" : 104,
+        "width" : 120,
+        "height" : 36
+      },
+      "text" : {
+        "text" : "",
+        "fontReference" : {
+          "path" : "Interface/Fonts/pixelFlat11.fnt"
+        },
+        "horizontalAlignment" : "CENTER",
+        "verticalAlignment" : "CENTER",
+        "insets" : {
+          "top" : 0,
+          "right" : 0,
+          "bottom" : 0,
+          "left" : 0
+        },
+        "textWrap" : false
+      },
+      "texture" : {
+        "textureReference" : {
+          "path" : "Interface/GUI/MainMenu/MainMenuButton.png"
+        }
+      }
+    }
+  }, {
+    "type" : "BUTTON",
+    "name" : "SETTINGS",
+    "components" : {
+      "transform" : {
+        "globalX" : 512,
+        "globalY" : 144,
+        "width" : 120,
+        "height" : 36
+      },
+      "text" : {
+        "text" : "",
+        "fontReference" : {
+          "path" : "Interface/Fonts/pixelFlat11.fnt"
+        },
+        "horizontalAlignment" : "CENTER",
+        "verticalAlignment" : "CENTER",
+        "insets" : {
+          "top" : 0,
+          "right" : 0,
+          "bottom" : 0,
+          "left" : 0
+        },
+        "textWrap" : false
+      },
+      "texture" : {
+        "textureReference" : {
+          "path" : "Interface/GUI/MainMenu/MainMenuButton.png"
+        }
+      }
+    }
+  }, {
+    "type" : "BUTTON",
+    "name" : "BESTIARY",
+    "components" : {
+      "transform" : {
+        "globalX" : 512,
+        "globalY" : 184,
+        "width" : 120,
+        "height" : 36
+      },
+      "text" : {
+        "text" : "",
+        "fontReference" : {
+          "path" : "Interface/Fonts/pixelFlat11.fnt"
+        },
+        "horizontalAlignment" : "CENTER",
+        "verticalAlignment" : "CENTER",
+        "insets" : {
+          "top" : 0,
+          "right" : 0,
+          "bottom" : 0,
+          "left" : 0
+        },
+        "textWrap" : false
+      },
+      "texture" : {
+        "textureReference" : {
+          "path" : "Interface/GUI/MainMenu/MainMenuButton.png"
+        }
+      }
+    }
+  }, {
+    "type" : "BUTTON",
+    "name" : "QUIT",
+    "components" : {
+      "transform" : {
+        "globalX" : 512,
+        "globalY" : 224,
+        "width" : 120,
+        "height" : 36
+      },
+      "text" : {
+        "text" : "",
+        "fontReference" : {
+          "path" : "Interface/Fonts/pixelFlat11.fnt"
+        },
+        "horizontalAlignment" : "CENTER",
+        "verticalAlignment" : "CENTER",
+        "insets" : {
+          "top" : 0,
+          "right" : 0,
+          "bottom" : 0,
+          "left" : 0
+        },
+        "textWrap" : false
+      },
+      "texture" : {
+        "textureReference" : {
+          "path" : "Interface/GUI/MainMenu/MainMenuButton.png"
+        }
+      }
+    }
+  } ]
+}

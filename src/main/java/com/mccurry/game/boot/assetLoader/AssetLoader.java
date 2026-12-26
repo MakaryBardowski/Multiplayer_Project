@@ -9,6 +9,7 @@ import com.mccurry.game.boot.events.BootUiStateSetupCompleteEvent;
 import com.mccurry.game.boot.events.AssetLoadingCompleteEvent;
 import com.mccurry.game.console.event.AttachConsoleListenerEvent;
 import com.mccurry.pixelui.PixelUi;
+import com.mccurry.pixelui.experimental.core.PixelGuiGlobals;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.Nullable;
@@ -48,6 +49,7 @@ public class AssetLoader implements AsyncEventHandler<BootUiStateSetupCompleteEv
 
             var lemurLibLoader = Thread.ofVirtual().start( () -> {
                 PixelUi.initialize(simpleApplication, null);
+                PixelGuiGlobals.initialize(simpleApplication);
                 publishNextAssetLoadedEvent(allAssetsNum,assetCounter);
             });
 
