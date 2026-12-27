@@ -1,0 +1,114 @@
+{
+  "type" : "CANVAS",
+  "name" : "Root",
+  "components" : {
+    "transform" : {
+      "globalX" : 0,
+      "globalY" : 0,
+      "width" : 0,
+      "height" : 0
+    },
+    "texture" : {
+      "textureReference" : {
+        "path" : ""
+      }
+    }
+  },
+  "children" : [ {
+    "type" : "BUTTON",
+    "name" : "SINGLE",
+    "components" : {
+      "text" : {
+        "text" : "",
+        "fontReference" : {
+          "path" : "Interface/Fonts/pixelFlat11.fnt"
+        },
+        "horizontalAlignment" : "CENTER",
+        "verticalAlignment" : "CENTER",
+        "insets" : {
+          "top" : 0,
+          "right" : 0,
+          "bottom" : 0,
+          "left" : 0
+        },
+        "textWrap" : false,
+        "hoverColor" : [ 1.0, 0.0, 0.0, 1.0 ]
+      },
+      "transform" : {
+        "globalX" : 512,
+        "globalY" : 120,
+        "width" : 120,
+        "height" : 36
+      },
+      "texture" : {
+        "textureReference" : {
+          "path" : "Interface/GUI/MainMenu/MainMenuButton.png"
+        }
+      }
+    }
+  }, {
+    "type" : "BUTTON",
+    "name" : "JOIN_MULTI",
+    "components" : {
+      "text" : {
+        "text" : "",
+        "fontReference" : {
+          "path" : "Interface/Fonts/pixelFlat11.fnt"
+        },
+        "horizontalAlignment" : "CENTER",
+        "verticalAlignment" : "CENTER",
+        "insets" : {
+          "top" : 0,
+          "right" : 0,
+          "bottom" : 0,
+          "left" : 0
+        },
+        "textWrap" : false,
+        "hoverColor" : [ 1.0, 0.0, 0.0, 1.0 ]
+      },
+      "transform" : {
+        "globalX" : 512,
+        "globalY" : 170,
+        "width" : 120,
+        "height" : 36
+      },
+      "texture" : {
+        "textureReference" : {
+          "path" : "Interface/GUI/MainMenu/MainMenuButton.png"
+        }
+      }
+    }
+  }, {
+    "type" : "BUTTON",
+    "name" : "HOST_MULTI",
+    "components" : {
+      "text" : {
+        "text" : "",
+        "fontReference" : {
+          "path" : "Interface/Fonts/pixelFlat11.fnt"
+        },
+        "horizontalAlignment" : "CENTER",
+        "verticalAlignment" : "CENTER",
+        "insets" : {
+          "top" : 0,
+          "right" : 0,
+          "bottom" : 0,
+          "left" : 0
+        },
+        "textWrap" : false,
+        "hoverColor" : [ 1.0, 0.0, 0.0, 1.0 ]
+      },
+      "transform" : {
+        "globalX" : 512,
+        "globalY" : 220,
+        "width" : 120,
+        "height" : 36
+      },
+      "texture" : {
+        "textureReference" : {
+          "path" : "Interface/GUI/MainMenu/MainMenuButton.png"
+        }
+      }
+    }
+  } ]
+}
