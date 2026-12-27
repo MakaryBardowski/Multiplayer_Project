@@ -14,6 +14,7 @@ import com.mccurry.game.sound.event.PlayGlobalSoundRequestEvent;
 import com.mccurry.game.sound.model.global.GlobalSoundEntry;
 import com.mccurry.game.util.ui.UiLocaleUtil;
 
+import com.mccurry.game.util.ui.UiStylingUtil;
 import com.mccurry.pixelui.experimental.PixelUiFileLoader;
 import com.mccurry.pixelui.experimental.core.UiElement;
 import com.mccurry.pixelui.experimental.model.InteractionType;
@@ -51,6 +52,7 @@ public class MainMenuState extends MenuState {
             );
             playClickSound();
         }));
+        UiStylingUtil.setTextHoverColor(newGame, ColorRGBA.Red.clone());
 
         var loadGameButton = menuCanvas.getChildById("LOAD_GAME");
         loadGameButton.setTexture(PixelTexture.of(toGrayscale(loadGameButton.getTexture().getTexture())));
@@ -64,12 +66,15 @@ public class MainMenuState extends MenuState {
                     null);
             playClickSound();
         }));
+        UiStylingUtil.setTextHoverColor(settingsButton, ColorRGBA.Red.clone());
+
 
         var bestiaryButton = menuCanvas.getChildById("BESTIARY");
         bestiaryButton.setTexture(PixelTexture.of(toGrayscale(bestiaryButton.getTexture().getTexture())));
 
         var quitButton = menuCanvas.getChildById("QUIT");
         quitButton.addCommand(InteractionType.MOUSE_CLICK, new ExecuteCommand((source) -> application.stop()));
+        UiStylingUtil.setTextHoverColor(quitButton, ColorRGBA.Red.clone());
 
         getStateManager().getState(GameStateOrchestrator.class).getGameOrchestrationBus().publish(
                 new MainMenuOpened(),
